@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Волна — слушать музыку</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--ink:#15163a;--mut:#62648a;--acc:#3d35e0;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12123a;--card:#1d1d52;--ink:#f1f1ff;--mut:#a9aad6;--acc:#ffd23f;--on:#15163a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 14px 200px}
+h1{font:700 34px Unbounded,system-ui,sans-serif;margin:0 0 16px}
+input[type=search]{width:100%;padding:13px 16px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{padding:8px 14px;border-radius:99px;background:var(--card)}
+.tabs .on{background:var(--acc);color:var(--on)}
+.row{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px}
+.row.on{background:var(--card)}
+.row img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--card)}
+.info{flex:1;min-width:0;text-align:left;padding:0}
+.info div,#now div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{color:var(--mut)}
+.like{font-size:22px;color:var(--acc);padding:8px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0003}
+.wrap{max-width:680px;margin:auto;text-align:center}
+.ctl button{font-size:24px;padding:4px 20px}
+#seek{width:100%;accent-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Волна</h1>
+<input type="search" id="q" placeholder="Найти песню или исполнителя" aria-label="Поиск">
+<div class="tabs"><button id="top" class="on">Популярное</button><button id="fav">Моя музыка</button></div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+</main>
+<footer><div class="wrap">
+<div id="now"><div>Выберите песню</div></div>
+<input type="range" id="seek" value="0" max="100" aria-label="Перемотка">
+<div class="ctl"><button id="prev" aria-label="Назад">⏮</button><button id="play" aria-label="Играть или пауза">▶</button><button id="next" aria-label="Вперёд">⏭</button></div>
+</div></footer>
+<audio id="a"></audio>
+<script>
+const API='https://api.audius.co/v1', APP='app_name=volna';
+const $=id=>document.getElementById(id), a=$('a');
+let shown=[], queue=[], cur=-1, favs=[], timer, req=0;
+try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+
+function render(){
+  $('list').replaceChildren(...shown.map((t,i)=>{
+    const row=el('div','row'+(queue[cur]?.id===t.id?' on':''));
+    const img=el('img');img.alt='';img.src=t.artwork?.['150x150']||'';
+    const info=el('button','info');
+    info.append(el('div','',t.title),el('small','',t.user?.name));
+    info.onclick=()=>{queue=[...shown];start(i)};
+    const liked=favs.some(f=>f.id===t.id);
+    const like=el('button','like',liked?'♥':'♡');
+    like.setAttribute('aria-label',liked?'Убрать из моей музыки':'Добавить в мою музыку');
+    like.onclick=()=>{
+      favs=liked?favs.filter(f=>f.id!==t.id):[t,...favs];
+      try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}
+      if($('fav').className==='on')shown=favs;
+      render();
+    };
+    row.append(img,info,like);return row;
+  }));
+}
+
+async function load(path){
+  const n=++req;
+  $('msg').textContent='Загружаю…';
+  try{
+    const r=await fetch(API+path+(path.includes('?')?'&':'?')+APP);
+    if(!r.ok)throw 0;
+    const d=(await r.json()).data;
+    if(n!==req)return;
+    shown=d.filter(t=>t.is_streamable!==false);
+    $('msg').textContent=shown.length?'':'Ничего не нашлось';
+  }catch(e){
+    if(n!==req)return;
+    shown=[];$('msg').textContent='Не получилось загрузить. Проверьте интернет и обновите страницу.';
+  }
+  render();
+}
+
+function start(i){
+  if(!queue.length)return;
+  cur=(i+queue.length)%queue.length;
+  const t=queue[cur];
+  a.src=API+'/tracks/'+t.id+'/stream?'+APP;
+  a.play().catch(()=>$('msg').textContent='Эта песня не играет, попробуйте другую');
+  $('now').replaceChildren(el('div','',t.title+', '+(t.user?.name||'')));
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.user?.name||''});
+  render();
+}
+
+function tab(id){$('top').className=$('fav').className='';$(id).className='on'}
+$('top').onclick=()=>{tab('top');$('q').value='';load('/tracks/trending')};
+$('fav').onclick=()=>{req++;tab('fav');shown=favs;$('msg').textContent=favs.length?'':'Нажмите ♡ у песни, и она появится здесь';render()};
+$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+  const q=$('q').value.trim();tab('top');
+  load(q?'/tracks/search?query='+encodeURIComponent(q):'/tracks/trending');
+},400)};
+$('play').onclick=()=>{if(cur<0){queue=[...shown];start(0)}else a.paused?a.play():a.pause()};
+$('prev').onclick=()=>start(cur-1);
+$('next').onclick=()=>start(cur+1);
+a.onended=()=>start(cur+1);
+a.onplay=()=>$('play').textContent='⏸';
+a.onpause=()=>$('play').textContent='▶';
+a.ontimeupdate=()=>{if(a.duration)$('seek').value=a.currentTime/a.duration*100};
+$('seek').oninput=()=>{if(a.duration)a.currentTime=$('seek').value/100*a.duration};
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('previoustrack',()=>start(cur-1));
+  navigator.mediaSession.setActionHandler('nexttrack',()=>start(cur+1));
+}
+load('/tracks/trending');
+</script>
+</body>
+</html>
