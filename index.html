@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09090d">
+<title>NOCTURNE — твоя музыка</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#15151e;--panel2:#1d1d29;--text:#f5f3ff;--muted:#a09caf;--accent:#b69aff;--line:#302b3d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#392454 0,transparent 48%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:110px}button,input{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(100% - 28px,760px);margin:auto}header{padding:18px 0;border-bottom:1px solid var(--line);background:#0b0a10d9;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}.brand{font-weight:900;letter-spacing:3px;font-size:21px;display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#d9c8ff,#8b64c7);display:grid;place-items:center;color:#170e25;font-size:23px}.tag{color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:3px}main{padding-top:25px}h1{font-size:clamp(30px,8vw,43px);line-height:1.04;letter-spacing:-1.5px;margin:12px 0}.sub{color:var(--muted);line-height:1.5;margin:0 0 22px}.panel{background:#15141de8;border:1px solid var(--line);border-radius:19px;padding:16px;margin:14px 0}.panel h2,.section-title{font-size:17px;margin:0 0 13px}.label{display:block;color:var(--muted);font-size:12px;margin:11px 0 7px}input{width:100%;background:#0c0b12;border:1px solid #393348;border-radius:12px;padding:13px;color:var(--text);outline:none}input:focus{border-color:var(--accent)}.row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}.btn{background:var(--accent);color:#160e24;border-radius:12px;padding:12px 15px;font-weight:800}.btn:disabled{opacity:.55}.btn2{background:var(--panel2);color:var(--text);border:1px solid #393348;border-radius:11px;padding:10px 12px}.small{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.status{color:var(--muted);font-size:13px;line-height:1.55;padding:10px 2px}.tracks{display:grid;gap:10px}.track{display:flex;align-items:center;gap:12px;padding:11px;background:linear-gradient(110deg,#181820,#111117);border:1px solid #292632;border-radius:16px;min-width:0}.cover{width:58px;height:58px;border-radius:11px;object-fit:cover;background:#272334;flex-shrink:0}.meta{flex:1;min-width:0}.name{font-weight:750;font-size:14px;overflow-wrap:anywhere}.artist{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.trackbuttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.trackbuttons button{font-size:12px}.hidden{display:none!important}.section-title{margin:24px 2px 12px}.player{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#111019ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:11px 14px calc(11px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:11px}.player img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#292536}.pmeta{flex:1;min-width:0}.pname{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.partist{font-size:11px;color:var(--muted);margin-top:4px}#toggle{font-size:22px;background:transparent;color:white;padding:8px}audio{display:none}footer{font-size:11px;color:#777486;line-height:1.6;text-align:center;padding:20px 0}@media(min-width:620px){.tracks{grid-template-columns:1fr 1fr}.track{align-items:flex-start}.cover{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><div class="logo">♫</div><div>NOCTURNE<div class="tag">YOUR MUSIC. YOUR NIGHT.</div></div></div></div></header>
+<main class="wrap">
+<h1>Твоя музыка.<br><span style="color:var(--accent)">Твой ритм.</span></h1><p class="sub">Загружай собственные аудиозаписи и слушай музыку сообщества без видео.</p>
+<section class="panel" id="authPanel"><h2>Аккаунт</h2><div class="small" id="authState">Войди или создай аккаунт, чтобы загружать музыку.</div><label class="label" for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><label class="label" for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Минимум 6 символов"><div class="actions"><button class="btn" id="signIn">Войти</button><button class="btn2" id="signUp">Создать аккаунт</button><button class="btn2 hidden" id="signOut">Выйти</button></div><div class="small" id="authMessage" style="margin-top:10px"></div></section>
+<section class="panel"><h2>Загрузить трек</h2><label class="label" for="title">Название трека</label><input id="title" maxlength="160" placeholder="Название песни"><label class="label" for="artist">Исполнитель</label><input id="artist" maxlength="120" placeholder="Имя исполнителя"><label class="label" for="audioFile">Аудиофайл MP3, M4A, WAV или OGG</label><input id="audioFile" type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg"><label class="label" for="coverFile">Обложка (необязательно)</label><input id="coverFile" type="file" accept="image/*"><div class="small" style="margin-top:10px">Загружай только музыку, на которую у тебя есть права или разрешение на распространение. Максимальный размер файла в этой версии — 25 МБ.</div><div class="actions"><button class="btn" id="uploadBtn">Загрузить в каталог</button></div><div class="status" id="uploadStatus"></div></section>
+<div class="section-title">Общий каталог</div><form id="searchForm" class="row"><input id="query" type="search" placeholder="Найти трек или исполнителя"><button class="btn" type="submit">Поиск</button></form><div class="actions"><button class="btn2" id="refreshBtn">Обновить каталог</button><button class="btn2" id="mineBtn">Мои загрузки</button><button class="btn2" id="allBtn">Все треки</button></div><div class="status" id="catalogStatus">Подключаем каталог…</div><div id="tracks" class="tracks"></div>
+<footer>NOCTURNE · Аудиофайлы хранятся в Supabase Storage. Доступ и действия определяются настройками доступа и RLS в твоём проекте.</footer>
+</main>
+<div class="player"><img id="playerCover" alt="" src=""><div class="pmeta"><div class="pname" id="playerName">Выбери трек</div><div class="partist" id="playerArtist">NOCTURNE player</div></div><button id="toggle" aria-label="Воспроизвести или поставить на паузу">▶</button></div><audio id="audio" preload="metadata"></audio>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// Публичные настройки проекта. Никогда не вставляй service_role/secret key в браузер.
+const SUPABASE_URL = 'https://scrqqabnepfwuftkmtlm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-935fmS-kBDmmraOK8ochQ_vbwiXqcs';
+const BUCKET = 'music';
+const TABLE = 'tracks';
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const audio = $('#audio');
+let session = null, allTracks = [], currentTrack = null, onlyMine = false;
+const placeholder = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#272334"/><text x="50%" y="60%" text-anchor="middle" font-size="40" fill="#b69aff">♫</text></svg>');
+function message(el, text, error=false){ el.textContent=text; el.style.color=error?'#ff9baf':''; }
+function cleanName(s){return String(s||'').replace(/[\\/\0]/g,'_').replace(/\.\./g,'_').trim().slice(0,160)||'audio';}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function getPublicUrl(path){ if(!path)return ''; if(/^https:\/\//i.test(path))return path; return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; }
+function normalizeTrack(t){
+  // Ожидаемые колонки таблицы tracks: id, title, artist, storage_path, cover_path, user_id, created_at.
+  return {...t, _audio:getPublicUrl(t.storage_path || t.audio_path || t.file_path || t.audio_url), _cover:getPublicUrl(t.cover_path || t.cover_url)};
+}
+function updateAuthUI(){
+ const signed=!!session?.user;
+ $('#authState').textContent=signed?`Вход выполнен: ${session.user.email||session.user.id}`:'Войди или создай аккаунт, чтобы загружать музыку.';
+ $('#signIn').classList.toggle('hidden',signed);$('#signUp').classList.toggle('hidden',signed);$('#signOut').classList.toggle('hidden',!signed);
+ $('#uploadBtn').disabled=!signed;
+}
+async function refreshSession(){const {data,error}=await supabase.auth.getSession();if(error)message($('#authMessage'),error.message,true);session=data.session;updateAuthUI();}
+$('#signIn').addEventListener('click',async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||!password)return message($('#authMessage'),'Введи почту и пароль.',true);const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)return message($('#authMessage'),error.message,true);session=data.session;updateAuthUI();message($('#authMessage'),'Вход выполнен.');await loadTracks();});
+$('#signUp').addEventListener('click',async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6)return message($('#authMessage'),'Введи почту и пароль не короче 6 символов.',true);const {data,error}=await supabase.auth.signUp({email,password});if(error)return message($('#authMessage'),error.message,true);if(data.session){session=data.session;updateAuthUI();message($('#authMessage'),'Аккаунт создан.');}else message($('#authMessage'),'Проверь почту и подтверди регистрацию, затем войди.');});
+$('#signOut').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error)return message($('#authMessage'),error.message,true);session=null;updateAuthUI();message($('#authMessage'),'Ты вышел из аккаунта.');await loadTracks();});
+supabase.auth.onAuthStateChange((_event,newSession)=>{session=newSession;updateAuthUI();});
+$('#uploadBtn').addEventListener('click',uploadTrack);
+async function uploadTrack(){
+ if(!session?.user)return message($('#uploadStatus'),'Сначала войди в аккаунт.',true);
+ const file=$('#audioFile').files[0], cover=$('#coverFile').files[0];
+ const title=$('#title').value.trim(),artist=$('#artist').value.trim();
+ if(!file)return message($('#uploadStatus'),'Выбери аудиофайл.',true);
+ if(file.size>MAX_FILE_SIZE)return message($('#uploadStatus'),'Файл больше 25 МБ. Выбери файл поменьше.',true);
+ if(!/^audio\//.test(file.type) && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name))return message($('#uploadStatus'),'Поддерживаются аудиофайлы MP3, M4A, WAV, OGG, AAC и FLAC.',true);
+ if(cover && cover.size>5*1024*1024)return message($('#uploadStatus'),'Обложка должна быть меньше 5 МБ.',true);
+ const btn=$('#uploadBtn');btn.disabled=true;message($('#uploadStatus'),'Загружаем аудио в Supabase Storage…');
+ let audioPath=null,coverPath=null;
+ try{
+  const uid=session.user.id, base=`${uid}/${Date.now()}-${cleanName(file.name)}`;
+  const up=await supabase.storage.from(BUCKET).upload(base,file,{contentType:file.type||'audio/mpeg',upsert:false});
+  if(up.error)throw new Error('Storage: '+up.error.message);audioPath=up.data.path;
+  if(cover){const ext=(cover.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';coverPath=`${uid}/covers/${Date.now()}.${ext}`;const cp=await supabase.storage.from(BUCKET).upload(coverPath,cover,{contentType:cover.type||'image/jpeg',upsert:false});if(cp.error)throw new Error('Обложка: '+cp.error.message);}
+  // Таблица tracks должна содержать эти колонки. RLS должна разрешать INSERT только авторизованному владельцу.
+  const row={title:title||file.name.replace(/\.[^.]+$/,''),artist:artist||'Неизвестный исполнитель',storage_path:audioPath,cover_path:coverPath,user_id:uid};
+  const ins=await supabase.from(TABLE).insert(row).select().single();
+  if(ins.error){await supabase.storage.from(BUCKET).remove([audioPath,...(coverPath?[coverPath]:[])]);throw new Error('Таблица tracks: '+ins.error.message);}
+  message($('#uploadStatus'),'Трек загружен и добавлен в каталог.');$('#title').value='';$('#artist').value='';$('#audioFile').value='';$('#coverFile').value='';onlyMine=false;await loadTracks();
+ }catch(e){console.error(e);message($('#uploadStatus'),e.message||'Ошибка загрузки. Проверь bucket, таблицу и RLS.',true);}
+ finally{btn.disabled=!session?.user;}
+}
+async function loadTracks(){
+ const status=$('#catalogStatus');$('#tracks').replaceChildren();message(status,'Загружаем каталог…');
+ try{
+  let q=supabase.from(TABLE).select('*').order('created_at',{ascending:false}).limit(100);
+  if(onlyMine){if(!session?.user){message(status,'Войди, чтобы посмотреть свои загрузки.',true);return;}q=q.eq('user_id',session.user.id);}
+  const {data,error}=await q;if(error)throw error;
+  allTracks=(data||[]).map(normalizeTrack);
+  renderTracks();
+ }catch(e){console.error(e);message(status,'Не удалось загрузить каталог: '+(e.message||'ошибка API')+'. Проверь названия колонок и SELECT-политику RLS.',true);}
+}
+function renderTracks(){
+ const query=$('#query').value.trim().toLocaleLowerCase();const filtered=allTracks.filter(t=>`${t.title||''} ${t.artist||''}`.toLocaleLowerCase().includes(query));const box=$('#tracks');box.replaceChildren();
+ if(!filtered.length){message($('#catalogStatus'),query?'По этому запросу ничего не найдено.':'Пока нет доступных треков. Загрузи первый!');return;}
+ message($('#catalogStatus'),`Треков: ${filtered.length}`);
+ for(const t of filtered){
+  const card=document.createElement('article');card.className='track';const img=document.createElement('img');img.className='cover';img.alt='Обложка';img.loading='lazy';img.src=t._cover||placeholder;img.onerror=()=>{img.src=placeholder};
+  const meta=document.createElement('div');meta.className='meta';const name=document.createElement('div');name.className='name';name.textContent=t.title||'Без названия';const artist=document.createElement('div');artist.className='artist';artist.textContent=t.artist||'Неизвестный исполнитель';const buttons=document.createElement('div');buttons.className='trackbuttons';const play=document.createElement('button');play.className='btn';play.textContent='▶ Слушать';play.addEventListener('click',()=>playTrack(t));buttons.append(play);
+  if(session?.user && t.user_id===session.user.id){const del=document.createElement('button');del.className='btn2';del.textContent='Удалить';del.addEventListener('click',()=>deleteTrack(t));buttons.append(del);}
+  meta.append(name,artist,buttons);card.append(img,meta);box.append(card);
+ }
+}
+function playTrack(t){if(!t._audio)return message($('#catalogStatus'),'У трека нет пути к аудиофайлу. Проверь storage_path в таблице tracks.',true);currentTrack=t;audio.src=t._audio;$('#playerName').textContent=t.title||'Без названия';$('#playerArtist').textContent=t.artist||'';$('#playerCover').src=t._cover||placeholder;audio.play().then(()=>$('#toggle').textContent='Ⅱ').catch(e=>{console.error(e);message($('#catalogStatus'),'Не удалось воспроизвести файл. Проверь доступ к bucket music и формат аудио.',true);$('#toggle').textContent='▶';});}
+async function deleteTrack(t){if(!confirm(`Удалить «${t.title||'этот трек'}»?`))return;try{const {error}=await supabase.from(TABLE).delete().eq('id',t.id).eq('user_id',session.user.id);if(error)throw error;const paths=[t.storage_path,t.cover_path].filter(Boolean);if(paths.length){const {error:se}=await supabase.storage.from(BUCKET).remove(paths);if(se)console.warn('Файл в Storage не удалён:',se.message);}if(currentTrack?.id===t.id){audio.pause();audio.removeAttribute('src');currentTrack=null;$('#playerName').textContent='Выбери трек';$('#playerArtist').textContent='NOCTURNE player';}await loadTracks();}catch(e){message($('#catalogStatus'),'Не удалось удалить: '+e.message,true);}}
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();renderTracks();});$('#refreshBtn').addEventListener('click',loadTracks);$('#mineBtn').addEventListener('click',async()=>{onlyMine=true;await loadTracks()});$('#allBtn').addEventListener('click',async()=>{onlyMine=false;await loadTracks()});
+$('#toggle').addEventListener('click',()=>{if(!currentTrack){if(allTracks[0])playTrack(allTracks[0]);return;}if(audio.paused)audio.play().then(()=>$('#toggle').textContent='Ⅱ').catch(()=>{});else{audio.pause();$('#toggle').textContent='▶';}});audio.addEventListener('ended',()=>$('#toggle').textContent='▶');audio.addEventListener('pause',()=>$('#toggle').textContent='▶');audio.addEventListener('playing',()=>$('#toggle').textContent='Ⅱ');
+await refreshSession();await loadTracks();
+</script>
+</body></html>
