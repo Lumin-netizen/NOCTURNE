@@ -67,7 +67,6 @@
     color: #6b7280; font-size: 14px;
     padding: 20px 0;
   }
-  /* detail */
   #detail { display: none; }
   .detail-back {
     color: #a855f7; font-size: 14px;
@@ -100,12 +99,17 @@
     font-size: 14px; color: #d1d5db; line-height: 1.6;
     margin-top: 12px; white-space: pre-line;
   }
-  .player {
+  .player-wrap {
     margin-top: 32px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
     aspect-ratio: 16/9;
-    background: #000; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    color: #6b7280; font-size: 14px;
+  }
+  .player-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 </style>
 </head>
@@ -114,13 +118,13 @@
 <header>
   <div class="header-inner">
     <a class="logo" onclick="showHome()">AnimeHub</a>
-    <input id="search" placeholder="Поиск аниме... (Enter)">
+    <input id="search" placeholder="Поиск аниме на русском... (Enter)">
   </div>
 </header>
 
 <main>
   <div id="home">
-    <h1>Сейчас в тренде</h1>
+    <h1>Топ аниме</h1>
     <div id="status">Загружаем...</div>
     <div class="grid" id="grid"></div>
   </div>
@@ -132,73 +136,103 @@
 </main>
 
 <script>
-const API = 'https://graphql.anilist.co';
+// Shikimori GraphQL API
+const SHIKI_API = 'https://shikimori.one/api/graphql';
 
-const FIELDS = `
-  id
-  title { romaji english native }
-  coverImage { large extraLarge }
-  bannerImage
-  averageScore
-  episodes
-  genres
-  seasonYear
-  description(asHtml: false)
-  format
-  status
-`;
+// Простейшая очередь, чтобы не превышать лимит 5 запросов/сек
+let lastRequest = 0;
+async function rateLimitedFetch(url, options) {
+  const now = Date.now();
+  const wait = Math.max(0, 250 - (now - lastRequest));
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastRequest = Date.now();
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
 
 async function gql(query, variables = {}) {
-  const res = await fetch(API, {
+  const json = await rateLimitedFetch(SHIKI_API, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),
   });
-  if (!res.ok) throw new Error('AniList error ' + res.status);
-  const json = await res.json();
+  if (json.errors) throw new Error(json.errors[0]?.message || 'GraphQL error');
   return json.data;
 }
 
-async function getTrending() {
+// Поля, которые нам нужны от Shikimori
+const ANIME_FIELDS = `
+  id
+  malId
+  name
+  russian
+  english
+  japanese
+  kind
+  score
+  status
+  episodes
+  duration
+  airedOn { year }
+  genres { id name russian }
+  description
+  poster { mainUrl }
+`;
+
+async function getTopAnime() {
   const data = await gql(`
     query {
-      Page(page: 1, perPage: 30) {
-        media(type: ANIME, sort: TRENDING_DESC) { ${FIELDS} }
+      animes(limit: 30, order: { by: POPULARITY, direction: DESC }) {
+        ${ANIME_FIELDS}
       }
     }
   `);
-  return data.Page.media;
+  return data.animes;
 }
 
-async function searchAnime(q) {
+async function searchAnime(search) {
   const data = await gql(`
-    query($search: String) {
-      Page(page: 1, perPage: 30) {
-        media(type: ANIME, search: $search, sort: SEARCH_MATCH) { ${FIELDS} }
+    query($search: String!) {
+      animes(search: $search, limit: 30) {
+        ${ANIME_FIELDS}
       }
     }
-  `, { search: q });
-  return data.Page.media;
+  `, { search });
+  return data.animes;
 }
 
 async function getAnimeById(id) {
   const data = await gql(`
-    query($id: Int) {
-      Media(id: $id, type: ANIME) { ${FIELDS} }
+    query($id: ID!) {
+      anime(id: $id) {
+        ${ANIME_FIELDS}
+      }
     }
-  `, { id });
-  return data.Media;
+  `, { id: String(id) });
+  return data.anime;
 }
 
+// Русское название: приоритет russian -> name
 function getTitle(a) {
-  return a.title.english || a.title.romaji || a.title.native || 'Без названия';
+  return a.russian || a.name || 'Без названия';
 }
 
-function renderGrid(list, heading) {
+// Постер
+function getCover(a) {
+  return (a.poster && a.poster.mainUrl) || '';
+}
+
+// Плеер Kodik по ID Shikimori
+function getKodikEmbedUrl(shikimoriId) {
+  return `https://kodikplayer.com/find-player?shikimoriID=${shikimoriId}`;
+}
+
+function renderGrid(list) {
   const status = document.getElementById('status');
   const grid = document.getElementById('grid');
 
-  if (!list.length) {
+  if (!list || !list.length) {
     status.textContent = 'Ничего не найдено.';
     grid.innerHTML = '';
     return;
@@ -207,11 +241,11 @@ function renderGrid(list, heading) {
   status.textContent = '';
   grid.innerHTML = list.map(a => {
     const t = getTitle(a).replace(/"/g, '&quot;');
-    const year = a.seasonYear ? `<span>${a.seasonYear}</span>` : '';
-    const score = a.averageScore ? `<span>★ ${(a.averageScore/10).toFixed(1)}</span>` : '';
+    const year = a.airedOn && a.airedOn.year ? `<span>${a.airedOn.year}</span>` : '';
+    const score = a.score ? `<span>★ ${a.score}</span>` : '';
     return `
       <div class="card" onclick="openAnime(${a.id})">
-        <img src="${a.coverImage.large}" alt="${t}" loading="lazy">
+        <img src="${getCover(a)}" alt="${t}" loading="lazy">
         <div class="card-title">${t}</div>
         <div class="card-meta">${year}${score}</div>
       </div>
@@ -222,12 +256,12 @@ function renderGrid(list, heading) {
 async function showHome() {
   document.getElementById('detail').style.display = 'none';
   document.getElementById('home').style.display = 'block';
-  document.querySelector('#home h1').textContent = 'Сейчас в тренде';
+  document.querySelector('#home h1').textContent = 'Топ аниме';
   document.getElementById('status').textContent = 'Загружаем...';
   document.getElementById('grid').innerHTML = '';
 
   try {
-    const list = await getTrending();
+    const list = await getTopAnime();
     renderGrid(list);
   } catch (e) {
     document.getElementById('status').textContent = 'Ошибка загрузки: ' + e.message;
@@ -258,29 +292,36 @@ async function openAnime(id) {
   try {
     const a = await getAnimeById(id);
     const title = getTitle(a);
-    const desc = (a.description || '').replace(/<[^>]+>/g, '');
+    const desc = a.description || 'Описание отсутствует.';
 
     const chips = [];
-    if (a.seasonYear) chips.push(`<span class="chip">${a.seasonYear}</span>`);
-    if (a.format) chips.push(`<span class="chip">${a.format}</span>`);
+    if (a.airedOn && a.airedOn.year) chips.push(`<span class="chip">${a.airedOn.year}</span>`);
+    if (a.kind) chips.push(`<span class="chip">${a.kind}</span>`);
     if (a.episodes) chips.push(`<span class="chip">${a.episodes} эп.</span>`);
-    if (a.averageScore) chips.push(`<span class="chip">★ ${(a.averageScore/10).toFixed(1)}</span>`);
+    if (a.score) chips.push(`<span class="chip">★ ${a.score}</span>`);
 
-    const genres = (a.genres || []).map(g => `<span class="chip genre">${g}</span>`).join('');
+    const genres = (a.genres || []).map(g => `<span class="chip genre">${g.russian || g.name}</span>`).join('');
+
+    const kodikUrl = getKodikEmbedUrl(a.id);
 
     container.innerHTML = `
-      ${a.bannerImage ? `<img class="detail-banner" src="${a.bannerImage}" alt="">` : ''}
       <div class="detail-row">
-        <img class="cover" src="${a.coverImage.extraLarge || a.coverImage.large}" alt="">
+        <img class="cover" src="${getCover(a)}" alt="">
         <div class="detail-info">
           <h1>${title}</h1>
-          ${a.title.romaji && a.title.english ? `<div class="detail-sub">${a.title.romaji}</div>` : ''}
+          ${a.name && a.name !== title ? `<div class="detail-sub">${a.name}</div>` : ''}
           <div class="chips">${chips.join('')}</div>
           <div class="chips">${genres}</div>
-          ${desc ? `<div class="desc">${desc}</div>` : ''}
+          <div class="desc">${desc}</div>
         </div>
       </div>
-      <div class="player">Плеер пока не подключён</div>
+      <div class="player-wrap">
+        <iframe
+          src="${kodikUrl}"
+          allowfullscreen
+          allow="autoplay; encrypted-media"
+        ></iframe>
+      </div>
     `;
     window.scrollTo(0, 0);
   } catch (e) {
