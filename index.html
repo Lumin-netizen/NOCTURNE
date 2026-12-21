@@ -136,17 +136,24 @@
 </main>
 
 <script>
-// Shikimori GraphQL API
-const SHIKI_API = 'https://shikimori.one/api/graphql';
+// 1. Актуальный домен API
+const SHIKI_API = 'https://shikimori.io/api/graphql';
 
-// Простейшая очередь, чтобы не превышать лимит 5 запросов/сек
+// 2. CORS-прокси, который пропускает POST-запросы
+const CORS_PROXY = 'https://corsproxy.io/?';
+
+// Простейшая очередь (лимит 5 запросов/сек)
 let lastRequest = 0;
 async function rateLimitedFetch(url, options) {
   const now = Date.now();
   const wait = Math.max(0, 250 - (now - lastRequest));
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   lastRequest = Date.now();
-  const res = await fetch(url, options);
+
+  // Оборачиваем целевой URL в прокси
+  const proxiedUrl = CORS_PROXY + encodeURIComponent(url);
+
+  const res = await fetch(proxiedUrl, options);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
@@ -154,14 +161,17 @@ async function rateLimitedFetch(url, options) {
 async function gql(query, variables = {}) {
   const json = await rateLimitedFetch(SHIKI_API, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 
+      'Content-Type': 'application/json',
+      // User-Agent в браузере задать нельзя, но прокси может подставить свой
+    },
     body: JSON.stringify({ query, variables }),
   });
   if (json.errors) throw new Error(json.errors[0]?.message || 'GraphQL error');
   return json.data;
 }
 
-// Поля, которые нам нужны от Shikimori
+// Поля Shikimori
 const ANIME_FIELDS = `
   id
   malId
@@ -213,17 +223,8 @@ async function getAnimeById(id) {
   return data.anime;
 }
 
-// Русское название: приоритет russian -> name
-function getTitle(a) {
-  return a.russian || a.name || 'Без названия';
-}
-
-// Постер
-function getCover(a) {
-  return (a.poster && a.poster.mainUrl) || '';
-}
-
-// Плеер Kodik по ID Shikimori
+function getTitle(a) { return a.russian || a.name || 'Без названия'; }
+function getCover(a) { return (a.poster && a.poster.mainUrl) || ''; }
 function getKodikEmbedUrl(shikimoriId) {
   return `https://kodikplayer.com/find-player?shikimoriID=${shikimoriId}`;
 }
@@ -301,7 +302,6 @@ async function openAnime(id) {
     if (a.score) chips.push(`<span class="chip">★ ${a.score}</span>`);
 
     const genres = (a.genres || []).map(g => `<span class="chip genre">${g.russian || g.name}</span>`).join('');
-
     const kodikUrl = getKodikEmbedUrl(a.id);
 
     container.innerHTML = `
