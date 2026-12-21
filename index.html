@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Волна — слушать музыку</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f1effc;--card:#fff;--ink:#17123a;--mut:#676288;--acc:#5236e8;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#100c2b;--card:#1e1847;--ink:#f3f0ff;--mut:#aaa3d0;--acc:#ff7ab6;--on:#1b0a22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 230px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;overflow:hidden;padding:24px 20px;border-radius:28px;background:linear-gradient(135deg,#5236e8,#b237b8 60%,#ff6f91);color:#fff;margin-bottom:14px}
+h1{font:700 34px Unbounded,system-ui,sans-serif;margin:0 0 6px}
+header p{margin:0}
+.disc{flex:none;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#ffd86b 0 14%,#17123a 15% 18%,transparent 19%),conic-gradient(#17123a,#4a4380,#17123a,#4a4380,#17123a);animation:spin 4s linear infinite paused}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}}
+input[type=search]{width:100%;padding:14px 18px;border:0;border-radius:99px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;padding:10px;border-radius:99px;background:var(--card)}
+.tabs .on{background:var(--acc);color:var(--on);font-weight:600}
+.row{display:flex;gap:12px;align-items:center;padding:8px;border-radius:18px;margin-bottom:4px}
+.row.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
+.row img{width:54px;height:54px;border-radius:14px;object-fit:cover;background:var(--card)}
+.info{flex:1;min-width:0;text-align:left;padding:0}
+.info div,#now div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{color:var(--mut)}
+.like{font-size:24px;color:var(--acc);padding:8px}
+.src{margin-top:24px;padding:18px;border-radius:22px;background:var(--card)}
+.src h2{font-size:18px;margin:0 0 6px}
+.src p{margin:0 0 8px;color:var(--mut)}
+a{color:var(--acc)}
+footer{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:680px;margin:auto;background:var(--card);padding:12px 16px;border-radius:26px;box-shadow:0 8px 30px #0005;text-align:center}
+#link{font-size:13px}
+#seek{width:100%;accent-color:var(--acc)}
+.ctl{display:flex;justify-content:center;align-items:center;gap:28px}
+.ctl button{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.ctl svg{width:24px;height:24px;fill:currentColor}
+.ctl #play{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--on)}
+
+:root,:root:root{color-scheme:dark;--bg:#09090d;--card:#15151d;--ink:#f7f7fb;--mut:#9a9aa8;--acc:#b9ff66;--on:#101010}
+body{background:radial-gradient(ellipse at 50% 0,#2b2445 0,transparent 420px),var(--bg)}
+header{display:block;background:none;padding:10px 2px;border-radius:0;color:var(--ink)}
+.logo{font:700 18px Unbounded,system-ui,sans-serif;letter-spacing:2px}.logo b,h1 span{color:var(--acc)}
+h1{font-size:32px;line-height:1.1;margin:22px 0 8px}
+header p{color:var(--mut)}
+input[type=search]{border:1px solid #282832;border-radius:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{white-space:nowrap;padding:8px 14px;border:1px solid #282832;border-radius:99px;font-size:14px}
+.chips .on{background:var(--acc);color:var(--on)}
+.row,.row.on{background:linear-gradient(110deg,#1a1a24,#111117);border:1px solid #24242d;box-shadow:none;margin-bottom:8px}
+.row.on{border-color:var(--acc)}
+.row.on .info div{color:var(--acc)}
+.src{background:none;border:1px solid #282832;font-size:13px}
+footer{background:#14141cf0;border:1px solid #30303a;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.pl{display:flex;align-items:center;gap:12px;text-align:left}
+#cover{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#282832}
+#now{flex:1;min-width:0;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">ВОЛНА<b>♪</b></div><h1>Твоя музыка.<br><span>Твой ритм.</span></h1><p>Треки независимых авторов из Audius</p></header>
+<input type="search" id="q" placeholder="Найти песню или исполнителя" aria-label="Поиск">
+<div class="tabs"><button id="top" class="on">Популярное</button><button id="fav">Моя музыка</button></div>
+<div class="chips" id="chips"><button data-g="" class="on">Все</button><button data-g="Electronic">Electronic</button><button data-g="Hip-Hop/Rap">Хип-хоп</button><button data-g="Pop">Поп</button><button data-g="Rock">Рок</button><button data-g="Jazz">Джаз</button><button data-g="Ambient">Ambient</button></div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<section class="src"><h2>Откуда музыка</h2>
+<p>Треки, обложки и звук загружаются из открытого сервиса <a href="https://audius.co" target="_blank" rel="noopener">Audius</a>. Авторы выкладывают их туда сами, права на музыку принадлежат правообладателям.</p>
+<p>«Моя музыка» сохраняется только в этом браузере.</p></section>
+</main>
+<footer>
+<div class="pl"><img id="cover" alt=""><div id="now"><div>Выберите песню</div></div></div>
+<a id="link" target="_blank" rel="noopener" hidden>Открыть на Audius</a>
+<input aria-label="Перемотка" type="range" id="seek" value="0" max="100">
+<div class="ctl"><button id="prev" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14l-10-7z"/></svg></button><button id="play" aria-label="Играть или пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><button id="next" aria-label="Вперёд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button></div>
+</footer>
+<audio id="a"></audio>
+<script>
+const API='https://api.audius.co/v1', APP='app_name=volna';
+const $=id=>document.getElementById(id), a=$('a');
+let shown=[], queue=[], cur=-1, favs=[], timer, req=0;
+try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+
+function render(){
+  $('list').replaceChildren(...shown.map((t,i)=>{
+    const row=el('div','row'+(queue[cur]?.id===t.id?' on':''));
+    const img=el('img');img.alt='';img.src=t.artwork?.['150x150']||'';
+    const info=el('button','info');
+    info.append(el('div','',t.title),el('small','',t.user?.name));
+    info.onclick=()=>{queue=[...shown];start(i)};
+    const liked=favs.some(f=>f.id===t.id);
+    const like=el('button','like',liked?'♥':'♡');
+    like.setAttribute('aria-label',liked?'Убрать из моей музыки':'Добавить в мою музыку');
+    like.onclick=()=>{
+      favs=liked?favs.filter(f=>f.id!==t.id):[t,...favs];
+      try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}
+      if($('fav').className==='on')shown=favs;
+      render();
+    };
+    row.append(img,info,like);return row;
+  }));
+}
+
+async function load(path){
+  const n=++req;
+  $('msg').textContent='Загружаю…';
+  try{
+    const r=await fetch(API+path+(path.includes('?')?'&':'?')+APP);
+    if(!r.ok)throw 0;
+    const d=(await r.json()).data;
+    if(n!==req)return;
+    shown=d.filter(t=>t.is_streamable!==false);
+    $('msg').textContent=shown.length?'':'Ничего не нашлось';
+  }catch(e){
+    if(n!==req)return;
+    shown=[];$('msg').textContent='Не получилось загрузить. Проверьте интернет и обновите страницу.';
+  }
+  render();
+}
+
+function start(i){
+  if(!queue.length)return;
+  cur=(i+queue.length)%queue.length;
+  const t=queue[cur];
+  a.src=API+'/tracks/'+t.id+'/stream?'+APP;
+  a.play().catch(()=>$('msg').textContent='Эта песня не играет, попробуйте другую');
+  $('now').replaceChildren(el('div','',t.title+', '+(t.user?.name||'')));
+  $('cover').src=t.artwork?.['150x150']||'';
+  $('link').hidden=!t.permalink;
+  if(t.permalink)$('link').href='https://audius.co'+t.permalink;
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.user?.name||''});
+  render();
+}
+
+function tab(id){$('top').className=$('fav').className='';$(id).className='on'}
+$('top').onclick=()=>{tab('top');$('q').value='';load('/tracks/trending')};
+$('fav').onclick=()=>{req++;tab('fav');shown=favs;$('msg').textContent=favs.length?'':'Нажмите ♡ у песни, и она появится здесь';render()};
+$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{
+  const q=$('q').value.trim();tab('top');
+  load(q?'/tracks/search?query='+encodeURIComponent(q):'/tracks/trending');
+},400)};
+$('play').onclick=()=>{if(cur<0){queue=[...shown];start(0)}else a.paused?a.play():a.pause()};
+$('prev').onclick=()=>start(cur-1);
+$('next').onclick=()=>start(cur+1);
+a.onended=()=>start(cur+1);
+const icon=(d,on)=>{$('play').querySelector('path').setAttribute('d',d);document.body.classList.toggle('playing',on)};
+a.onplay=()=>icon('M6 5h4v14H6zM14 5h4v14h-4z',true);
+a.onpause=()=>icon('M8 5v14l11-7z',false);
+a.ontimeupdate=()=>{if(a.duration)$('seek').value=a.currentTime/a.duration*100};
+$('seek').oninput=()=>{if(a.duration)a.currentTime=$('seek').value/100*a.duration};
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('previoustrack',()=>start(cur-1));
+  navigator.mediaSession.setActionHandler('nexttrack',()=>start(cur+1));
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  [...$('chips').children].forEach(x=>x.className=x===b?'on':'');
+  clearTimeout(timer);tab('top');$('q').value='';
+  load('/tracks/trending'+(b.dataset.g?'?genre='+encodeURIComponent(b.dataset.g):''));
+};
+load('/tracks/trending');
+</script>
+</body>
+</html>
