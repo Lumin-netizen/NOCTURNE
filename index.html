@@ -1,344 +1,451 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AnimeHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<title>NOCTURNE — музыка без границ</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #0b0b0f;
-    color: #e5e7eb;
-    min-height: 100vh;
-  }
-  header {
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(11,11,15,.85);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255,255,255,.1);
-  }
-  .header-inner {
-    max-width: 1200px; margin: 0 auto;
-    padding: 0 16px; height: 56px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .logo {
-    font-weight: 700; font-size: 18px; color: #e5e7eb;
-    text-decoration: none; cursor: pointer;
-  }
-  #search {
-    flex: 1;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 14px;
-    color: #e5e7eb;
-    outline: none;
-  }
-  #search:focus { border-color: #a855f7; }
-  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
-  h1 { font-size: 22px; margin-bottom: 16px; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
-  }
-  .card { cursor: pointer; }
-  .card:hover .card-title { color: #a855f7; }
-  .card img {
-    width: 100%; aspect-ratio: 2/3;
-    object-fit: cover; border-radius: 8px;
-    background: rgba(255,255,255,.05);
-    transition: transform .2s;
-  }
-  .card:hover img { transform: scale(1.03); }
-  .card-title {
-    font-size: 13px; margin-top: 8px; line-height: 1.3;
-    display: -webkit-box; -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .card-meta {
-    font-size: 11px; color: #6b7280; margin-top: 4px;
-    display: flex; gap: 8px;
-  }
-  #status {
-    color: #6b7280; font-size: 14px;
-    padding: 20px 0;
-  }
-  #detail { display: none; }
-  .detail-back {
-    color: #a855f7; font-size: 14px;
-    cursor: pointer; margin-bottom: 16px;
-    display: inline-block;
-  }
-  .detail-banner {
-    width: 100%; height: 220px; object-fit: cover;
-    border-radius: 12px; margin-bottom: 16px;
-    background: rgba(255,255,255,.05);
-  }
-  .detail-row { display: flex; gap: 20px; flex-wrap: wrap; }
-  .detail-row img.cover {
-    width: 180px; border-radius: 8px; align-self: flex-start;
-  }
-  .detail-info { flex: 1; min-width: 240px; }
-  .detail-info h1 { font-size: 26px; margin-bottom: 4px; }
-  .detail-sub { color: #9ca3af; font-size: 13px; margin-bottom: 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
-  .chip {
-    font-size: 12px; padding: 3px 8px;
-    background: rgba(255,255,255,.08);
-    border-radius: 6px;
-  }
-  .chip.genre {
-    border: 1px solid rgba(168,85,247,.4);
-    color: #c4b5fd; background: transparent;
-  }
-  .desc {
-    font-size: 14px; color: #d1d5db; line-height: 1.6;
-    margin-top: 12px; white-space: pre-line;
-  }
-  .player-wrap {
-    margin-top: 32px;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #000;
-    aspect-ratio: 16/9;
-  }
-  .player-wrap iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
+:root {
+  color-scheme: dark;
+  --bg: #09090d;
+  --panel: #15151d;
+  --panel2: #1d1c27;
+  --text: #f7f5ff;
+  --muted: #9693a6;
+  --accent: #bd91ff;
+  --line: #292735;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding-bottom: 115px;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.top {
+  padding: 22px 18px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(9,9,13,.94);
+  backdrop-filter: blur(20px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 4px;
+}
+.logo span { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.upload {
+  background: var(--accent);
+  color: #171020;
+  border: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+.search {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 15px 16px;
+  color: white;
+  outline: none;
+}
+.search:focus { border-color: var(--accent); }
+main { padding: 12px 18px; max-width: 800px; margin: auto; }
+.hero {
+  border: 1px solid #342a45;
+  background: linear-gradient(130deg,#241933,#13121b 70%);
+  border-radius: 22px;
+  padding: 24px 20px;
+  margin-bottom: 27px;
+  overflow: hidden;
+  position: relative;
+}
+.hero:after {
+  content: "♫";
+  position: absolute;
+  right: 12px;
+  top: -25px;
+  font-size: 155px;
+  color: #ffffff09;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+.hero h1 { font-size: 29px; line-height: 1.15; margin: 12px 0; max-width: 260px; }
+.hero p { color: #b7b0c5; font-size: 13px; line-height: 1.6; max-width: 270px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 25px 0 15px;
+}
+.section-head h2 { font-size: 18px; margin: 0; }
+.count { font-size: 12px; color: var(--muted); }
+.track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff0b;
+}
+.cover {
+  width: 51px;
+  height: 51px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#3b2856,#171521);
+  font-size: 22px;
+  overflow: hidden;
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.info { min-width: 0; flex: 1; }
+.title {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artist { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.track button {
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  padding: 10px;
+  font-size: 18px;
+}
+.track .play { color: var(--accent); }
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 36px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.notice {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--panel);
+  border-radius: 13px;
+  padding: 14px;
+  margin-top: 22px;
+}
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(18,17,25,.97);
+  border-top: 1px solid var(--line);
+  padding: 12px 17px calc(12px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(20px);
+}
+.now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 800px;
+  margin: auto;
+}
+.mini-cover {
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  background: var(--panel2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.now-info { flex: 1; min-width: 0; }
+.now-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-artist { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.controls button {
+  border: 0;
+  color: white;
+  background: none;
+  font-size: 21px;
+  padding: 5px;
+}
+.controls .main-play {
+  background: var(--accent);
+  color: #171020;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 19px;
+}
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 800px;
+  margin: 10px auto 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+input[type="range"] { accent-color: var(--accent); min-width: 0; }
+#progress { flex: 1; width: 100%; }
+#fileInput { display: none; }
+.footer { text-align: center; font-size: 11px; color: #6f6b7b; margin-top: 30px; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <a class="logo" onclick="showHome()">AnimeHub</a>
-    <input id="search" placeholder="Поиск аниме на русском... (Enter)">
+<header class="top">
+  <div class="brand">
+    <div>
+      <div class="logo">N<span>O</span>CTURNE</div>
+      <div class="tagline">Твоя музыка. Твои правила.</div>
+    </div>
+    <button class="upload" id="uploadBtn">＋ Добавить</button>
+    <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple>
   </div>
+  <input class="search" id="search" type="search" placeholder="⌕  Найти трек в своей библиотеке...">
 </header>
 
 <main>
-  <div id="home">
-    <h1>Топ аниме</h1>
-    <div id="status">Загружаем...</div>
-    <div class="grid" id="grid"></div>
+  <section class="hero">
+    <div class="eyebrow">WELCOME TO NOCTURNE</div>
+    <h1>Твоя музыка.<br>Твоя атмосфера.</h1>
+    <p>Собирай любимые треки в одном месте и слушай их прямо в браузере.</p>
+  </section>
+
+  <div class="section-head">
+    <h2>Твоя библиотека</h2>
+    <span class="count" id="count">0 треков</span>
   </div>
 
-  <div id="detail">
-    <div class="detail-back" onclick="showHome()">← Назад</div>
-    <div id="detail-content"></div>
+  <div id="tracks"></div>
+
+  <div class="notice">
+    <strong>Как это работает</strong><br>
+    Добавь аудиофайлы с телефона — они появятся в библиотеке и будут доступны для воспроизведения в этой вкладке. Этот первый вариант не загружает файлы на общий сервер и не делает их доступными другим людям.
   </div>
+
+  <div class="footer">NOCTURNE © 2026</div>
 </main>
 
+<footer class="player">
+  <div class="now">
+    <div class="mini-cover" id="miniCover">♫</div>
+    <div class="now-info">
+      <div class="now-title" id="nowTitle">Выбери свой трек</div>
+      <div class="now-artist" id="nowArtist">NOCTURNE PLAYER</div>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="Предыдущий трек">⏮</button>
+      <button class="main-play" id="toggle" aria-label="Воспроизвести">▶</button>
+      <button id="next" aria-label="Следующий трек">⏭</button>
+    </div>
+  </div>
+  <div class="progress-row">
+    <span id="currentTime">0:00</span>
+    <input type="range" id="progress" min="0" max="1000" value="0">
+    <span id="duration">0:00</span>
+  </div>
+</footer>
+
+<audio id="audio" preload="metadata"></audio>
+
 <script>
-// 1. Актуальный домен API
-const SHIKI_API = 'https://shikimori.io/api/graphql';
+(() => {
+  const $ = id => document.getElementById(id);
+  const audio = $("audio");
+  let tracks = [];
+  let current = -1;
+  let playing = false;
 
-// 2. CORS-прокси, который пропускает POST-запросы
-const CORS_PROXY = 'https://corsproxy.io/?';
+  function time(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+    return Math.floor(seconds / 60) + ":" +
+      String(Math.floor(seconds % 60)).padStart(2, "0");
+  }
 
-// Простейшая очередь (лимит 5 запросов/сек)
-let lastRequest = 0;
-async function rateLimitedFetch(url, options) {
-  const now = Date.now();
-  const wait = Math.max(0, 250 - (now - lastRequest));
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  lastRequest = Date.now();
+  function render() {
+    const query = $("search").value.trim().toLowerCase();
+    const filtered = tracks.map((track, index) => ({track, index}))
+      .filter(({track}) => (track.name + " " + track.artist).toLowerCase().includes(query));
 
-  // Оборачиваем целевой URL в прокси
-  const proxiedUrl = CORS_PROXY + encodeURIComponent(url);
+    $("count").textContent = tracks.length + " треков";
+    $("tracks").innerHTML = "";
 
-  const res = await fetch(proxiedUrl, options);
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
-}
+    if (!filtered.length) {
+      $("tracks").innerHTML = `<div class="empty">${
+        tracks.length
+          ? "Ничего не найдено. Попробуй другое название."
+          : "Здесь пока пусто.<br>Нажми «Добавить» и выбери музыку на своём телефоне."
+      }</div>`;
+      return;
+    }
 
-async function gql(query, variables = {}) {
-  const json = await rateLimitedFetch(SHIKI_API, {
-    method: 'POST',
-    headers: { 
-      'Content-Type': 'application/json',
-      // User-Agent в браузере задать нельзя, но прокси может подставить свой
-    },
-    body: JSON.stringify({ query, variables }),
+    filtered.forEach(({track, index}) => {
+      const row = document.createElement("div");
+      row.className = "track";
+
+      const cover = document.createElement("div");
+      cover.className = "cover";
+      cover.textContent = "♫";
+
+      const info = document.createElement("div");
+      info.className = "info";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = track.name;
+
+      const artist = document.createElement("div");
+      artist.className = "artist";
+      artist.textContent = track.artist;
+
+      info.append(title, artist);
+
+      const play = document.createElement("button");
+      play.className = "play";
+      play.textContent = current === index && playing ? "Ⅱ" : "▶";
+      play.setAttribute("aria-label", "Воспроизвести " + track.name);
+      play.addEventListener("click", () => selectTrack(index, true));
+
+      row.append(cover, info, play);
+      $("tracks").append(row);
+    });
+  }
+
+  function selectTrack(index, autoplay) {
+    if (index < 0 || index >= tracks.length) return;
+    current = index;
+    audio.src = tracks[current].url;
+    $("nowTitle").textContent = tracks[current].name;
+    $("nowArtist").textContent = tracks[current].artist;
+    $("miniCover").textContent = "♫";
+    $("progress").value = 0;
+    $("currentTime").textContent = "0:00";
+    if (autoplay) {
+      audio.play().then(() => {
+        playing = true;
+        updatePlayButton();
+      }).catch(() => {
+        playing = false;
+        updatePlayButton();
+      });
+    } else {
+      playing = false;
+      updatePlayButton();
+    }
+    render();
+  }
+
+  function updatePlayButton() {
+    $("toggle").textContent = playing ? "Ⅱ" : "▶";
+    $("toggle").setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
+    render();
+  }
+
+  $("uploadBtn").addEventListener("click", () => $("fileInput").click());
+
+  $("fileInput").addEventListener("change", event => {
+    const files = Array.from(event.target.files || []);
+    files.forEach(file => {
+      if (!file.type.startsWith("audio/") &&
+          !/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name)) return;
+
+      tracks.push({
+        name: file.name.replace(/\.[^.]+$/, ""),
+        artist: "Локальный аудиофайл",
+        url: URL.createObjectURL(file)
+      });
+    });
+    render();
+    event.target.value = "";
   });
-  if (json.errors) throw new Error(json.errors[0]?.message || 'GraphQL error');
-  return json.data;
-}
 
-// Поля Shikimori
-const ANIME_FIELDS = `
-  id
-  malId
-  name
-  russian
-  english
-  japanese
-  kind
-  score
-  status
-  episodes
-  duration
-  airedOn { year }
-  genres { id name russian }
-  description
-  poster { mainUrl }
-`;
+  $("search").addEventListener("input", render);
 
-async function getTopAnime() {
-  const data = await gql(`
-    query {
-      animes(limit: 30, order: { by: POPULARITY, direction: DESC }) {
-        ${ANIME_FIELDS}
-      }
+  $("toggle").addEventListener("click", async () => {
+    if (current === -1) {
+      if (tracks.length) selectTrack(0, true);
+      else $("fileInput").click();
+      return;
     }
-  `);
-  return data.animes;
-}
-
-async function searchAnime(search) {
-  const data = await gql(`
-    query($search: String!) {
-      animes(search: $search, limit: 30) {
-        ${ANIME_FIELDS}
+    if (audio.paused) {
+      try {
+        await audio.play();
+        playing = true;
+      } catch {
+        playing = false;
       }
+    } else {
+      audio.pause();
+      playing = false;
     }
-  `, { search });
-  return data.animes;
-}
+    updatePlayButton();
+  });
 
-async function getAnimeById(id) {
-  const data = await gql(`
-    query($id: ID!) {
-      anime(id: $id) {
-        ${ANIME_FIELDS}
-      }
+  $("prev").addEventListener("click", () => {
+    if (tracks.length) selectTrack((current - 1 + tracks.length) % tracks.length, true);
+  });
+
+  $("next").addEventListener("click", () => {
+    if (tracks.length) selectTrack((current + 1) % tracks.length, true);
+  });
+
+  audio.addEventListener("play", () => { playing = true; updatePlayButton(); });
+  audio.addEventListener("pause", () => { playing = false; updatePlayButton(); });
+
+  audio.addEventListener("ended", () => {
+    if (tracks.length) selectTrack((current + 1) % tracks.length, true);
+  });
+
+  audio.addEventListener("timeupdate", () => {
+    $("currentTime").textContent = time(audio.currentTime);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      $("progress").value = audio.currentTime / audio.duration * 1000;
     }
-  `, { id: String(id) });
-  return data.anime;
-}
+  });
 
-function getTitle(a) { return a.russian || a.name || 'Без названия'; }
-function getCover(a) { return (a.poster && a.poster.mainUrl) || ''; }
-function getKodikEmbedUrl(shikimoriId) {
-  return `https://kodikplayer.com/find-player?shikimoriID=${shikimoriId}`;
-}
+  audio.addEventListener("loadedmetadata", () => {
+    $("duration").textContent = time(audio.duration);
+  });
 
-function renderGrid(list) {
-  const status = document.getElementById('status');
-  const grid = document.getElementById('grid');
+  $("progress").addEventListener("input", () => {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = Number($("progress").value) / 1000 * audio.duration;
+    }
+  });
 
-  if (!list || !list.length) {
-    status.textContent = 'Ничего не найдено.';
-    grid.innerHTML = '';
-    return;
-  }
+  audio.addEventListener("error", () => {
+    if (current !== -1) {
+      $("nowArtist").textContent = "Не удалось открыть этот аудиофайл";
+    }
+  });
 
-  status.textContent = '';
-  grid.innerHTML = list.map(a => {
-    const t = getTitle(a).replace(/"/g, '&quot;');
-    const year = a.airedOn && a.airedOn.year ? `<span>${a.airedOn.year}</span>` : '';
-    const score = a.score ? `<span>★ ${a.score}</span>` : '';
-    return `
-      <div class="card" onclick="openAnime(${a.id})">
-        <img src="${getCover(a)}" alt="${t}" loading="lazy">
-        <div class="card-title">${t}</div>
-        <div class="card-meta">${year}${score}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-async function showHome() {
-  document.getElementById('detail').style.display = 'none';
-  document.getElementById('home').style.display = 'block';
-  document.querySelector('#home h1').textContent = 'Топ аниме';
-  document.getElementById('status').textContent = 'Загружаем...';
-  document.getElementById('grid').innerHTML = '';
-
-  try {
-    const list = await getTopAnime();
-    renderGrid(list);
-  } catch (e) {
-    document.getElementById('status').textContent = 'Ошибка загрузки: ' + e.message;
-  }
-}
-
-async function showSearch(q) {
-  document.getElementById('detail').style.display = 'none';
-  document.getElementById('home').style.display = 'block';
-  document.querySelector('#home h1').textContent = 'Результаты: ' + q;
-  document.getElementById('status').textContent = 'Ищем...';
-  document.getElementById('grid').innerHTML = '';
-
-  try {
-    const list = await searchAnime(q);
-    renderGrid(list);
-  } catch (e) {
-    document.getElementById('status').textContent = 'Ошибка: ' + e.message;
-  }
-}
-
-async function openAnime(id) {
-  document.getElementById('home').style.display = 'none';
-  document.getElementById('detail').style.display = 'block';
-  const container = document.getElementById('detail-content');
-  container.innerHTML = '<div id="status">Загружаем...</div>';
-
-  try {
-    const a = await getAnimeById(id);
-    const title = getTitle(a);
-    const desc = a.description || 'Описание отсутствует.';
-
-    const chips = [];
-    if (a.airedOn && a.airedOn.year) chips.push(`<span class="chip">${a.airedOn.year}</span>`);
-    if (a.kind) chips.push(`<span class="chip">${a.kind}</span>`);
-    if (a.episodes) chips.push(`<span class="chip">${a.episodes} эп.</span>`);
-    if (a.score) chips.push(`<span class="chip">★ ${a.score}</span>`);
-
-    const genres = (a.genres || []).map(g => `<span class="chip genre">${g.russian || g.name}</span>`).join('');
-    const kodikUrl = getKodikEmbedUrl(a.id);
-
-    container.innerHTML = `
-      <div class="detail-row">
-        <img class="cover" src="${getCover(a)}" alt="">
-        <div class="detail-info">
-          <h1>${title}</h1>
-          ${a.name && a.name !== title ? `<div class="detail-sub">${a.name}</div>` : ''}
-          <div class="chips">${chips.join('')}</div>
-          <div class="chips">${genres}</div>
-          <div class="desc">${desc}</div>
-        </div>
-      </div>
-      <div class="player-wrap">
-        <iframe
-          src="${kodikUrl}"
-          allowfullscreen
-          allow="autoplay; encrypted-media"
-        ></iframe>
-      </div>
-    `;
-    window.scrollTo(0, 0);
-  } catch (e) {
-    container.innerHTML = `<div id="status">Ошибка: ${e.message}</div>`;
-  }
-}
-
-document.getElementById('search').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    const q = e.target.value.trim();
-    if (q) showSearch(q);
-    else showHome();
-  }
-});
-
-showHome();
+  render();
+})();
 </script>
-
 </body>
 </html>
