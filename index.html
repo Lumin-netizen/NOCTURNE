@@ -1,823 +1,303 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#09090d">
-<title>NOCTURNE — открытая музыка</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimeHub</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#09090d;
-  --panel:#15151d;
-  --muted:#9a9aa8;
-  --accent:#b9ff66;
-  --line:#282832;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:radial-gradient(ellipse at 50% -10%,#28233c 0,transparent 45%),var(--bg);
-  color:#f7f7fb;
-  font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  padding:0 16px 150px;
-}
-header{
-  padding:24px 2px 18px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.logo{font-size:21px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--accent)}
-.pill{
-  font-size:11px;color:var(--accent);
-  border:1px solid #465632;border-radius:20px;padding:7px 10px
-}
-h1{font-size:31px;line-height:1.05;letter-spacing:-1px;margin:12px 0 8px}
-p.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
-.search{display:flex;gap:8px;margin-bottom:16px}
-.search input{
-  width:100%;min-width:0;background:var(--panel);
-  border:1px solid var(--line);border-radius:14px;
-  padding:15px;color:white;font-size:16px;outline:none
-}
-button{
-  cursor:pointer;border:0;font:inherit
-}
-.search button{
-  background:var(--accent);color:#111;border-radius:13px;
-  padding:0 16px;font-weight:800
-}
-.chips{
-  display:flex;gap:8px;overflow:auto;padding-bottom:8px;margin-bottom:20px
-}
-.chip{
-  white-space:nowrap;border:1px solid var(--line);
-  background:#121219;color:#ddd;border-radius:20px;
-  padding:9px 13px;font-size:13px
-}
-.chip.active{background:var(--accent);color:#111}
-.sectionhead{
-  display:flex;justify-content:space-between;
-  align-items:center;margin:20px 0 12px
-}
-.sectionhead h2{font-size:19px;margin:0}
-.sectionhead small{color:var(--muted)}
-.status{color:var(--muted);font-size:13px;padding:12px 2px;line-height:1.5}
-.tracks{display:grid;gap:10px}
-.track{
-  display:flex;align-items:center;gap:12px;
-  background:linear-gradient(110deg,#181820,#111117);
-  border:1px solid #24242d;border-radius:16px;
-  padding:10px;min-width:0
-}
-.cover{
-  width:58px;height:58px;border-radius:11px;object-fit:cover;
-  background:#272735;flex-shrink:0
-}
-.meta{min-width:0;flex:1}
-.name{
-  font-weight:700;font-size:14px;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis
-}
-.artist{
-  font-size:12px;color:var(--muted);margin-top:5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
-}
-.play{
-  width:42px;height:42px;border-radius:50%;
-  background:var(--accent);color:#101010;font-size:17px;flex-shrink:0
-}
-.notice{font-size:11px;color:#777785;line-height:1.5;margin:24px 2px}
-.notice a{color:var(--accent)}
-.player{
-  position:fixed;z-index:5;bottom:0;left:0;right:0;
-  background:rgba(17,17,24,.94);backdrop-filter:blur(22px);
-  border-top:1px solid #30303a;
-  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:12px
-}
-.player img{
-  width:48px;height:48px;object-fit:cover;
-  border-radius:10px;background:#282832
-}
-.pmeta{min-width:0;flex:1}
-.pname{
-  font-size:13px;font-weight:700;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap
-}
-.partist{font-size:11px;color:var(--muted);margin-top:4px}
-.player button{background:transparent;color:white;font-size:25px;padding:4px 8px}
-.spinner{
-  display:inline-block;width:14px;height:14px;border:2px solid #444;
-  border-top-color:var(--accent);border-radius:50%;
-  animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Раздел сообщества */
-.community{
-  margin:34px 0 24px;padding:18px;
-  border:1px solid #30303a;border-radius:20px;
-  background:linear-gradient(145deg,#191923,#101016)
-}
-.community h2{font-size:23px;margin:0 0 8px}
-.community-intro{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
-.nc-label{display:block;color:#c6c6d0;font-size:13px;margin:12px 0 6px}
-.nc-input,.nc-file{
-  display:block;width:100%;min-width:0;
-  color:#f7f7fb;background:#0d0d13;border:1px solid #343440;
-  border-radius:12px;padding:12px;font-size:15px
-}
-.nc-button{
-  background:var(--accent);color:#101010;
-  border-radius:12px;padding:12px 15px;font-weight:800
-}
-.nc-button.secondary{
-  background:#252530;color:#f7f7fb;border:1px solid #3a3a47
-}
-.nc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.nc-actions button{flex:1}
-.nc-status{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0}
-.nc-status.error{color:#ff9292}
-.nc-status.ok{color:var(--accent)}
-.nc-divider{border:0;border-top:1px solid #30303a;margin:22px 0}
-.nc-track{
-  border:1px solid #30303a;background:#111117;
-  border-radius:14px;padding:12px;margin:10px 0
-}
-.nc-track-title{font-size:14px;font-weight:750;overflow-wrap:anywhere}
-.nc-track-artist{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
-.nc-track audio{display:block;width:100%;margin-top:12px}
-.nc-track-actions{display:flex;justify-content:flex-end;margin-top:8px}
-.nc-delete{
-  background:#302026;color:#ffb8b8;border:1px solid #56333b;
-  border-radius:9px;padding:8px 11px;font-size:12px
-}
-.nc-small{font-size:11px;color:#858592;line-height:1.5}
-@media(min-width:650px){
-  body{max-width:680px;margin:auto}
-  .tracks{grid-template-columns:1fr 1fr}
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0b0b0f;
+    color: #e5e7eb;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,11,15,.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 16px; height: 56px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo {
+    font-weight: 700; font-size: 18px; color: #e5e7eb;
+    text-decoration: none; cursor: pointer;
+  }
+  #search {
+    flex: 1;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    color: #e5e7eb;
+    outline: none;
+  }
+  #search:focus { border-color: #a855f7; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 22px; margin-bottom: 16px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+  .card { cursor: pointer; }
+  .card:hover .card-title { color: #a855f7; }
+  .card img {
+    width: 100%; aspect-ratio: 2/3;
+    object-fit: cover; border-radius: 8px;
+    background: rgba(255,255,255,.05);
+    transition: transform .2s;
+  }
+  .card:hover img { transform: scale(1.03); }
+  .card-title {
+    font-size: 13px; margin-top: 8px; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-meta {
+    font-size: 11px; color: #6b7280; margin-top: 4px;
+    display: flex; gap: 8px;
+  }
+  #status {
+    color: #6b7280; font-size: 14px;
+    padding: 20px 0;
+  }
+  /* detail */
+  #detail { display: none; }
+  .detail-back {
+    color: #a855f7; font-size: 14px;
+    cursor: pointer; margin-bottom: 16px;
+    display: inline-block;
+  }
+  .detail-banner {
+    width: 100%; height: 220px; object-fit: cover;
+    border-radius: 12px; margin-bottom: 16px;
+    background: rgba(255,255,255,.05);
+  }
+  .detail-row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .detail-row img.cover {
+    width: 180px; border-radius: 8px; align-self: flex-start;
+  }
+  .detail-info { flex: 1; min-width: 240px; }
+  .detail-info h1 { font-size: 26px; margin-bottom: 4px; }
+  .detail-sub { color: #9ca3af; font-size: 13px; margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .chip {
+    font-size: 12px; padding: 3px 8px;
+    background: rgba(255,255,255,.08);
+    border-radius: 6px;
+  }
+  .chip.genre {
+    border: 1px solid rgba(168,85,247,.4);
+    color: #c4b5fd; background: transparent;
+  }
+  .desc {
+    font-size: 14px; color: #d1d5db; line-height: 1.6;
+    margin-top: 12px; white-space: pre-line;
+  }
+  .player {
+    margin-top: 32px;
+    aspect-ratio: 16/9;
+    background: #000; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #6b7280; font-size: 14px;
+  }
 </style>
 </head>
-
 <body>
+
 <header>
-  <div class="logo">NOCTURNE<span>♪</span></div>
-  <div class="pill">ОТКРЫТАЯ МУЗЫКА</div>
+  <div class="header-inner">
+    <a class="logo" onclick="showHome()">AnimeHub</a>
+    <input id="search" placeholder="Поиск аниме... (Enter)">
+  </div>
 </header>
 
 <main>
-  <h1>Твоя музыка.<br><span style="color:var(--accent)">Твой ритм.</span></h1>
-  <p class="sub">Ищем музыку в открытых источниках и слушаем треки сообщества.</p>
-
-  <form class="search" id="searchForm">
-    <input id="query" placeholder="Название песни или исполнитель"
-      autocomplete="off" aria-label="Поиск музыки" required>
-    <button type="submit">Найти</button>
-  </form>
-
-  <div class="chips" id="chips">
-    <button class="chip active" data-q="ambient">Эмбиент</button>
-    <button class="chip" data-q="electronic music">Электроника</button>
-    <button class="chip" data-q="jazz music">Джаз</button>
-    <button class="chip" data-q="rock music">Рок</button>
-    <button class="chip" data-q="classical music">Классика</button>
-    <button class="chip" data-q="live music concert">Концерты</button>
+  <div id="home">
+    <h1>Сейчас в тренде</h1>
+    <div id="status">Загружаем...</div>
+    <div class="grid" id="grid"></div>
   </div>
 
-  <div class="sectionhead">
-    <h2 id="heading">Открытая музыка</h2>
-    <small id="count"></small>
-  </div>
-  <div id="status" class="status">Нажми на жанр или найди трек по названию.</div>
-  <div id="tracks" class="tracks"></div>
-
-  <div class="notice">
-    Поиск выполняется по <a href="https://archive.org/" target="_blank" rel="noopener">Internet Archive</a>.
-    Каталог не содержит всю коммерческую музыку. Перед публичным использованием
-    проверяй описание и лицензию конкретной записи.
+  <div id="detail">
+    <div class="detail-back" onclick="showHome()">← Назад</div>
+    <div id="detail-content"></div>
   </div>
 </main>
 
-<section class="community" id="nocturne-community">
-  <h2>Музыка сообщества</h2>
-  <p class="community-intro">
-    Создай аккаунт, загружай собственные треки и слушай музыку других пользователей.
-    Загружай только аудио, на распространение которого у тебя есть права.
-  </p>
-
-  <div id="nc-account">
-    <label class="nc-label" for="nc-email">Электронная почта</label>
-    <input class="nc-input" id="nc-email" type="email" autocomplete="email"
-      placeholder="you@example.com">
-
-    <label class="nc-label" for="nc-password">Пароль</label>
-    <input class="nc-input" id="nc-password" type="password"
-      autocomplete="current-password" placeholder="Минимум 6 символов">
-
-    <div class="nc-actions">
-      <button class="nc-button" id="nc-signup" type="button">Регистрация</button>
-      <button class="nc-button secondary" id="nc-login" type="button">Войти</button>
-    </div>
-
-    <div class="nc-status" id="nc-auth-status" role="status" aria-live="polite">
-      Подключение к аккаунтам…
-    </div>
-  </div>
-
-  <div id="nc-user-panel" hidden>
-    <div class="nc-status ok" id="nc-user-label"></div>
-    <button class="nc-button secondary" id="nc-logout" type="button">Выйти</button>
-  </div>
-
-  <hr class="nc-divider">
-
-  <h3>Загрузить свой трек</h3>
-  <form id="nc-upload-form">
-    <label class="nc-label" for="nc-title">Название трека</label>
-    <input class="nc-input" id="nc-title" maxlength="120"
-      placeholder="Название песни" required>
-
-    <label class="nc-label" for="nc-artist">Исполнитель</label>
-    <input class="nc-input" id="nc-artist" maxlength="120"
-      placeholder="Имя исполнителя" required>
-
-    <label class="nc-label" for="nc-file">Аудиофайл</label>
-    <input class="nc-file" id="nc-file" type="file"
-      accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/flac,.mp3,.m4a,.aac,.ogg,.wav,.flac"
-      required>
-
-    <p class="nc-small">Поддерживаются MP3, M4A, AAC, OGG, WAV и FLAC. Максимальный размер файла — 50 МБ.</p>
-    <div class="nc-actions">
-      <button class="nc-button" id="nc-upload-button" type="submit">Загрузить трек</button>
-    </div>
-    <div class="nc-status" id="nc-upload-status" role="status" aria-live="polite"></div>
-  </form>
-
-  <hr class="nc-divider">
-
-  <div class="sectionhead">
-    <h2>Треки пользователей</h2>
-    <button class="nc-button secondary" id="nc-refresh" type="button">Обновить</button>
-  </div>
-  <div class="nc-status" id="nc-list-status" role="status" aria-live="polite">
-    Загружаем каталог…
-  </div>
-  <div id="nc-user-tracks"></div>
-</section>
-
-<div class="player">
-  <img id="playerCover" alt="" src="">
-  <div class="pmeta">
-    <div class="pname" id="playerName">Выбери трек</div>
-    <div class="partist" id="playerArtist">Плеер готов</div>
-  </div>
-  <button id="toggle" aria-label="Воспроизвести или поставить на паузу">▶</button>
-</div>
-<audio id="audio" preload="none"></audio>
-
 <script>
-const $ = s => document.querySelector(s);
-const audio = $('#audio');
-let results = [];
-let current = null;
-let searchSerial = 0;
+const API = 'https://graphql.anilist.co';
 
-function esc(s){
-  return String(s || '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
+const FIELDS = `
+  id
+  title { romaji english native }
+  coverImage { large extraLarge }
+  bannerImage
+  averageScore
+  episodes
+  genres
+  seasonYear
+  description(asHtml: false)
+  format
+  status
+`;
 
-function showStatus(s){
-  $('#status').innerHTML = s;
-  $('#status').style.display = s ? 'block' : 'none';
-}
-
-function cover(id){
-  return 'https://archive.org/services/img/' + encodeURIComponent(id);
-}
-
-function latinize(s){
-  const map = {
-    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo',
-    'ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m',
-    'н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u',
-    'ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch',
-    'ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
-  };
-  return s.toLowerCase().split('').map(c => map[c] ?? c).join('');
-}
-
-function safeTerm(s){
-  return s.replace(/[+\-!(){}\[\]^"~*?:\\/]/g,' ').replace(/\s+/g,' ').trim();
-}
-
-function makeQuery(q, strict = true){
-  const a = safeTerm(q);
-  const b = safeTerm(latinize(q));
-  const terms = [...new Set([a,b].filter(Boolean))]
-    .map(x => '((title:(' + x + ')) OR (creator:(' + x + ')) OR (subject:(' + x + ')))')
-    .join(' OR ');
-  const music = strict ? ' AND subject:music' : '';
-  return 'mediatype:audio AND -access-restricted-item:(true)' + music +
-    ' AND (' + terms + ')' +
-    ' AND NOT (title:(podcast OR audiobook OR lecture OR interview OR news OR radio) OR creator:(podcast OR audiobook))';
-}
-
-async function load(q){
-  const serial = ++searchSerial;
-  $('#heading').textContent = 'Поиск: ' + q;
-  $('#tracks').innerHTML = '';
-  $('#count').textContent = '';
-  showStatus('<span class="spinner"></span>Ищем открытые аудиозаписи…');
-
-  try{
-    async function searchArchive(strict){
-      const params = new URLSearchParams({
-        q: makeQuery(q, strict),
-        rows: '40',
-        page: '1',
-        output: 'json'
-      });
-      ['identifier','title','creator','year','description','subject','downloads']
-        .forEach(f => params.append('fl[]', f));
-      params.append('sort[]', 'downloads desc');
-
-      const r = await fetch('https://archive.org/advancedsearch.php?' + params.toString());
-      if(!r.ok) throw Error('Search HTTP ' + r.status);
-      const data = await r.json();
-      return (data.response && data.response.docs) || [];
-    }
-
-    results = await searchArchive(true);
-    if(!results.length) results = await searchArchive(false);
-    if(serial !== searchSerial) return;
-
-    if(!results.length){
-      showStatus('По этому запросу в открытом архиве ничего подходящего не нашлось. Попробуй написать название латиницей или искать по исполнителю.');
-      return;
-    }
-
-    showStatus('<span class="spinner"></span>Нашли ' + results.length + ' записей. Проверяем аудиофайлы…');
-
-    const checked = await Promise.all(results.map(async item => {
-      try{
-        const mr = await fetch('https://archive.org/metadata/' + encodeURIComponent(item.identifier));
-        if(!mr.ok) return null;
-        const md = await mr.json();
-
-        const fs = (md.files || []).filter(f =>
-          /\.mp3$/i.test(f.name || '') &&
-          !f.name.includes('_spectrogram') &&
-          !f.name.includes('_thumb')
-        );
-
-        fs.sort((a,b) => {
-          const aa = /vbr\.mp3$/i.test(a.name) ? 0 : 1;
-          const bb = /vbr\.mp3$/i.test(b.name) ? 0 : 1;
-          return aa - bb;
-        });
-
-        if(!fs.length) return null;
-        const f = fs.find(x => !x.name.startsWith('__')) || fs[0];
-
-        return {
-          ...item,
-          stream: 'https://archive.org/download/' +
-            encodeURIComponent(item.identifier) + '/' +
-            f.name.split('/').map(encodeURIComponent).join('/'),
-          art: cover(item.identifier)
-        };
-      }catch(e){
-        return null;
-      }
-    }));
-
-    if(serial !== searchSerial) return;
-
-    results = checked.filter(Boolean).filter(t =>
-      !/(podcast|audiobook|lecture|interview|news broadcast|radio recording)/i
-        .test((t.title || '') + ' ' + (t.creator || ''))
-    );
-
-    if(!results.length){
-      showStatus('Не нашлось подходящих музыкальных MP3 в этой выдаче. Попробуй другое название или исполнителя.');
-      return;
-    }
-
-    showStatus('');
-    $('#count').textContent = results.length + ' доступных';
-
-    $('#tracks').innerHTML = results.map((t,i) => `
-      <article class="track">
-        <img class="cover" loading="lazy" src="${esc(t.art)}" alt="">
-        <div class="meta">
-          <div class="name">${esc(t.title || 'Без названия')}</div>
-          <div class="artist">${esc(t.creator || 'Исполнитель не указан')}${t.year ? ' · ' + esc(t.year) : ''}</div>
-        </div>
-        <button class="play" data-index="${i}" aria-label="Слушать">▶</button>
-      </article>
-    `).join('');
-  }catch(e){
-    if(serial !== searchSerial) return;
-    showStatus('Не удалось связаться с Internet Archive. Проверь интернет/VPN и попробуй ещё раз. Ошибка: ' + esc(e.message || 'сеть'));
-  }
-}
-
-function play(t){
-  if(!t || !t.stream) return;
-  current = t;
-  audio.src = t.stream;
-  $('#playerName').textContent = t.title || 'Без названия';
-  $('#playerArtist').textContent = t.creator || 'Internet Archive';
-  $('#playerCover').src = t.art || '';
-  audio.play().then(() => {
-    $('#toggle').textContent = 'Ⅱ';
-  }).catch(() => {
-    showStatus('Не удалось воспроизвести этот файл. Попробуй другой трек.');
-    $('#toggle').textContent = '▶';
+async function gql(query, variables = {}) {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ query, variables }),
   });
+  if (!res.ok) throw new Error('AniList error ' + res.status);
+  const json = await res.json();
+  return json.data;
 }
 
-$('#tracks').addEventListener('click', e => {
-  const b = e.target.closest('[data-index]');
-  if(b) play(results[Number(b.dataset.index)]);
-});
+async function getTrending() {
+  const data = await gql(`
+    query {
+      Page(page: 1, perPage: 30) {
+        media(type: ANIME, sort: TRENDING_DESC) { ${FIELDS} }
+      }
+    }
+  `);
+  return data.Page.media;
+}
 
-$('#searchForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const q = $('#query').value.trim();
-  if(q) load(q);
-});
+async function searchAnime(q) {
+  const data = await gql(`
+    query($search: String) {
+      Page(page: 1, perPage: 30) {
+        media(type: ANIME, search: $search, sort: SEARCH_MATCH) { ${FIELDS} }
+      }
+    }
+  `, { search: q });
+  return data.Page.media;
+}
 
-$('#chips').addEventListener('click', e => {
-  const b = e.target.closest('[data-q]');
-  if(!b) return;
-  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
-  $('#query').value = '';
-  load(b.dataset.q);
-});
+async function getAnimeById(id) {
+  const data = await gql(`
+    query($id: Int) {
+      Media(id: $id, type: ANIME) { ${FIELDS} }
+    }
+  `, { id });
+  return data.Media;
+}
 
-$('#toggle').addEventListener('click', () => {
-  if(!current){
-    if(results[0]) play(results[0]);
+function getTitle(a) {
+  return a.title.english || a.title.romaji || a.title.native || 'Без названия';
+}
+
+function renderGrid(list, heading) {
+  const status = document.getElementById('status');
+  const grid = document.getElementById('grid');
+
+  if (!list.length) {
+    status.textContent = 'Ничего не найдено.';
+    grid.innerHTML = '';
     return;
   }
-  if(audio.paused){
-    audio.play().then(() => $('#toggle').textContent = 'Ⅱ').catch(() => {});
-  }else{
-    audio.pause();
-    $('#toggle').textContent = '▶';
+
+  status.textContent = '';
+  grid.innerHTML = list.map(a => {
+    const t = getTitle(a).replace(/"/g, '&quot;');
+    const year = a.seasonYear ? `<span>${a.seasonYear}</span>` : '';
+    const score = a.averageScore ? `<span>★ ${(a.averageScore/10).toFixed(1)}</span>` : '';
+    return `
+      <div class="card" onclick="openAnime(${a.id})">
+        <img src="${a.coverImage.large}" alt="${t}" loading="lazy">
+        <div class="card-title">${t}</div>
+        <div class="card-meta">${year}${score}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function showHome() {
+  document.getElementById('detail').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+  document.querySelector('#home h1').textContent = 'Сейчас в тренде';
+  document.getElementById('status').textContent = 'Загружаем...';
+  document.getElementById('grid').innerHTML = '';
+
+  try {
+    const list = await getTrending();
+    renderGrid(list);
+  } catch (e) {
+    document.getElementById('status').textContent = 'Ошибка загрузки: ' + e.message;
+  }
+}
+
+async function showSearch(q) {
+  document.getElementById('detail').style.display = 'none';
+  document.getElementById('home').style.display = 'block';
+  document.querySelector('#home h1').textContent = 'Результаты: ' + q;
+  document.getElementById('status').textContent = 'Ищем...';
+  document.getElementById('grid').innerHTML = '';
+
+  try {
+    const list = await searchAnime(q);
+    renderGrid(list);
+  } catch (e) {
+    document.getElementById('status').textContent = 'Ошибка: ' + e.message;
+  }
+}
+
+async function openAnime(id) {
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('detail').style.display = 'block';
+  const container = document.getElementById('detail-content');
+  container.innerHTML = '<div id="status">Загружаем...</div>';
+
+  try {
+    const a = await getAnimeById(id);
+    const title = getTitle(a);
+    const desc = (a.description || '').replace(/<[^>]+>/g, '');
+
+    const chips = [];
+    if (a.seasonYear) chips.push(`<span class="chip">${a.seasonYear}</span>`);
+    if (a.format) chips.push(`<span class="chip">${a.format}</span>`);
+    if (a.episodes) chips.push(`<span class="chip">${a.episodes} эп.</span>`);
+    if (a.averageScore) chips.push(`<span class="chip">★ ${(a.averageScore/10).toFixed(1)}</span>`);
+
+    const genres = (a.genres || []).map(g => `<span class="chip genre">${g}</span>`).join('');
+
+    container.innerHTML = `
+      ${a.bannerImage ? `<img class="detail-banner" src="${a.bannerImage}" alt="">` : ''}
+      <div class="detail-row">
+        <img class="cover" src="${a.coverImage.extraLarge || a.coverImage.large}" alt="">
+        <div class="detail-info">
+          <h1>${title}</h1>
+          ${a.title.romaji && a.title.english ? `<div class="detail-sub">${a.title.romaji}</div>` : ''}
+          <div class="chips">${chips.join('')}</div>
+          <div class="chips">${genres}</div>
+          ${desc ? `<div class="desc">${desc}</div>` : ''}
+        </div>
+      </div>
+      <div class="player">Плеер пока не подключён</div>
+    `;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    container.innerHTML = `<div id="status">Ошибка: ${e.message}</div>`;
+  }
+}
+
+document.getElementById('search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const q = e.target.value.trim();
+    if (q) showSearch(q);
+    else showHome();
   }
 });
 
-audio.addEventListener('ended', () => $('#toggle').textContent = '▶');
+showHome();
 </script>
 
-<!-- Supabase: регистрация, вход, загрузка и каталог сообщества -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(() => {
-  const SUPABASE_URL = 'https://scrqqabnepfwuftkmtlm.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_-935fmS-kBDmmraOK8ochQ_vbwiXqcs';
-
-  const authStatus = document.getElementById('nc-auth-status');
-  const uploadStatus = document.getElementById('nc-upload-status');
-  const listStatus = document.getElementById('nc-list-status');
-  const userPanel = document.getElementById('nc-user-panel');
-  const accountPanel = document.getElementById('nc-account');
-  const userLabel = document.getElementById('nc-user-label');
-  const uploadForm = document.getElementById('nc-upload-form');
-  const tracksContainer = document.getElementById('nc-user-tracks');
-
-  let client = null;
-  let currentUser = null;
-
-  function message(el, text, type = ''){
-    el.textContent = text;
-    el.className = 'nc-status' + (type ? ' ' + type : '');
-  }
-
-  function fileSafeName(name){
-    return name.normalize('NFKD')
-      .replace(/[^\w.\-]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(-120) || 'audio.mp3';
-  }
-
-  function formatDate(value){
-    try{
-      return new Date(value).toLocaleDateString('ru-RU');
-    }catch(e){
-      return '';
-    }
-  }
-
-  async function getClient(){
-    if(client) return client;
-
-    if(!window.supabase || !window.supabase.createClient){
-      throw new Error('Не загрузилась библиотека Supabase. Обнови страницу и попробуй ещё раз.');
-    }
-
-    if(!SUPABASE_KEY || SUPABASE_KEY === 'ВСТАВЬ_СЮДА_СВОЙ_SB_PUBLISHABLE_КЛЮЧ'){
-      throw new Error('Не указан публичный ключ Supabase.');
-    }
-
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
-
-    return client;
-  }
-
-  async function refreshAuth(){
-    try{
-      const sb = await getClient();
-      const {data, error} = await sb.auth.getSession();
-      if(error) throw error;
-
-      currentUser = data.session ? data.session.user : null;
-
-      if(currentUser){
-        accountPanel.hidden = true;
-        userPanel.hidden = false;
-        userLabel.textContent = 'Вы вошли: ' + currentUser.email;
-        message(authStatus, 'Аккаунт подключён.', 'ok');
-        document.getElementById('nc-password').value = '';
-      }else{
-        accountPanel.hidden = false;
-        userPanel.hidden = true;
-        message(authStatus, 'Войди или зарегистрируйся, чтобы загружать музыку.');
-      }
-
-      updateUploadAvailability();
-      await loadCommunityTracks();
-    }catch(e){
-      message(authStatus, e.message || 'Не удалось подключиться к Supabase.', 'error');
-      message(listStatus, 'Каталог пока недоступен: ' + (e.message || 'ошибка подключения'), 'error');
-    }
-  }
-
-  function updateUploadAvailability(){
-    const button = document.getElementById('nc-upload-button');
-    button.disabled = !currentUser;
-    button.style.opacity = currentUser ? '1' : '.5';
-    button.title = currentUser ? '' : 'Сначала войди в аккаунт';
-  }
-
-  async function signup(){
-    const email = document.getElementById('nc-email').value.trim();
-    const password = document.getElementById('nc-password').value;
-
-    if(!email || !password){
-      message(authStatus, 'Введи электронную почту и пароль.', 'error');
-      return;
-    }
-    if(password.length < 6){
-      message(authStatus, 'Пароль должен содержать минимум 6 символов.', 'error');
-      return;
-    }
-
-    try{
-      const sb = await getClient();
-      message(authStatus, 'Создаём аккаунт…');
-      const {data, error} = await sb.auth.signUp({email, password});
-      if(error) throw error;
-
-      if(data.session){
-        message(authStatus, 'Регистрация успешна!', 'ok');
-      }else{
-        message(authStatus, 'Аккаунт создан. Проверь почту и подтверди адрес, затем войди.', 'ok');
-      }
-      await refreshAuth();
-    }catch(e){
-      message(authStatus, e.message || 'Не удалось зарегистрироваться.', 'error');
-    }
-  }
-
-  async function login(){
-    const email = document.getElementById('nc-email').value.trim();
-    const password = document.getElementById('nc-password').value;
-
-    if(!email || !password){
-      message(authStatus, 'Введи электронную почту и пароль.', 'error');
-      return;
-    }
-
-    try{
-      const sb = await getClient();
-      message(authStatus, 'Выполняем вход…');
-      const {error} = await sb.auth.signInWithPassword({email, password});
-      if(error) throw error;
-      await refreshAuth();
-      message(authStatus, 'Ты вошёл в аккаунт.', 'ok');
-    }catch(e){
-      message(authStatus, e.message || 'Не удалось войти.', 'error');
-    }
-  }
-
-  async function logout(){
-    try{
-      const sb = await getClient();
-      const {error} = await sb.auth.signOut();
-      if(error) throw error;
-      currentUser = null;
-      await refreshAuth();
-      message(authStatus, 'Ты вышел из аккаунта.');
-    }catch(e){
-      message(authStatus, e.message || 'Не удалось выйти.', 'error');
-    }
-  }
-
-  async function uploadTrack(event){
-    event.preventDefault();
-
-    if(!currentUser){
-      message(uploadStatus, 'Сначала войди или зарегистрируйся.', 'error');
-      return;
-    }
-
-    const title = document.getElementById('nc-title').value.trim();
-    const artist = document.getElementById('nc-artist').value.trim();
-    const fileInput = document.getElementById('nc-file');
-    const file = fileInput.files && fileInput.files[0];
-
-    if(!title || !artist || !file){
-      message(uploadStatus, 'Заполни название, исполнителя и выбери аудиофайл.', 'error');
-      return;
-    }
-
-    const allowedExtensions = /\.(mp3|m4a|aac|ogg|wav|flac)$/i;
-    if(!allowedExtensions.test(file.name)){
-      message(uploadStatus, 'Выбери MP3, M4A, AAC, OGG, WAV или FLAC.', 'error');
-      return;
-    }
-
-    if(file.size > 50 * 1024 * 1024){
-      message(uploadStatus, 'Файл слишком большой. Максимальный размер — 50 МБ.', 'error');
-      return;
-    }
-
-    const button = document.getElementById('nc-upload-button');
-    button.disabled = true;
-
-    try{
-      const sb = await getClient();
-      const path = currentUser.id + '/' + crypto.randomUUID() + '-' + fileSafeName(file.name);
-
-      message(uploadStatus, 'Загружаем аудиофайл…');
-
-      const {error: storageError} = await sb.storage
-        .from('music')
-        .upload(path, file, {
-          cacheControl: '3600',
-          upsert: false,
-          contentType: file.type || 'audio/mpeg'
-        });
-
-      if(storageError) throw storageError;
-
-      message(uploadStatus, 'Сохраняем информацию о треке…');
-
-      const {error: dbError} = await sb.from('tracks').insert({
-        owner_id: currentUser.id,
-        title,
-        artist,
-        storage_path: path
-      });
-
-      if(dbError){
-        await sb.storage.from('music').remove([path]);
-        throw dbError;
-      }
-
-      uploadForm.reset();
-      message(uploadStatus, 'Трек загружен и добавлен в каталог.', 'ok');
-      await loadCommunityTracks();
-    }catch(e){
-      message(uploadStatus, 'Ошибка загрузки: ' + (e.message || 'неизвестная ошибка'), 'error');
-    }finally{
-      button.disabled = !currentUser;
-    }
-  }
-
-  async function deleteTrack(track){
-    if(!currentUser || currentUser.id !== track.owner_id){
-      message(listStatus, 'Удалить можно только свой трек.', 'error');
-      return;
-    }
-
-    if(!confirm('Удалить трек «' + track.title + '»?')) return;
-
-    try{
-      const sb = await getClient();
-
-      const {error: dbError} = await sb.from('tracks')
-        .delete()
-        .eq('id', track.id)
-        .eq('owner_id', currentUser.id);
-
-      if(dbError) throw dbError;
-
-      const {error: storageError} = await sb.storage
-        .from('music')
-        .remove([track.storage_path]);
-
-      if(storageError){
-        message(listStatus, 'Запись удалена из каталога, но аудиофайл удалить не удалось: ' + storageError.message, 'error');
-      }else{
-        message(listStatus, 'Трек удалён.', 'ok');
-      }
-
-      await loadCommunityTracks();
-    }catch(e){
-      message(listStatus, 'Не удалось удалить трек: ' + (e.message || 'ошибка'), 'error');
-    }
-  }
-
-  async function loadCommunityTracks(){
-    try{
-      const sb = await getClient();
-      message(listStatus, 'Загружаем треки…');
-      tracksContainer.innerHTML = '';
-
-      const {data, error} = await sb.from('tracks')
-        .select('id,owner_id,title,artist,storage_path,created_at')
-        .order('created_at', {ascending:false})
-        .limit(100);
-
-      if(error) throw error;
-
-      if(!data || data.length === 0){
-        message(listStatus, 'Пока нет загруженных треков. Стань первым!');
-        return;
-      }
-
-      const rows = await Promise.all(data.map(async track => {
-        const {data: signed, error: signedError} = await sb.storage
-          .from('music')
-          .createSignedUrl(track.storage_path, 3600);
-
-        return {
-          ...track,
-          audioUrl: signedError ? '' : signed.signedUrl
-        };
-      }));
-
-      tracksContainer.innerHTML = rows.map(track => {
-        const canDelete = currentUser && currentUser.id === track.owner_id;
-        const audioHtml = track.audioUrl
-          ? '<audio controls preload="none" src="' + esc(track.audioUrl) + '"></audio>'
-          : '<div class="nc-small">Не удалось открыть аудиофайл. Возможно, проверьте настройки Storage.</div>';
-
-        return `
-          <article class="nc-track">
-            <div class="nc-track-title">${esc(track.title)}</div>
-            <div class="nc-track-artist">${esc(track.artist)} · ${formatDate(track.created_at)}</div>
-            ${audioHtml}
-            ${canDelete ? '<div class="nc-track-actions"><button class="nc-delete" type="button" data-delete-track="' + esc(track.id) + '">Удалить мой трек</button></div>' : ''}
-          </article>
-        `;
-      }).join('');
-
-      message(listStatus, 'Треков в каталоге: ' + rows.length, 'ok');
-
-      tracksContainer.querySelectorAll('[data-delete-track]').forEach(button => {
-        button.addEventListener('click', () => {
-          const track = rows.find(item => item.id === button.dataset.deleteTrack);
-          if(track) deleteTrack(track);
-        });
-      });
-    }catch(e){
-      message(listStatus, 'Не удалось загрузить каталог: ' + (e.message || 'ошибка подключения'), 'error');
-    }
-  }
-
-  document.getElementById('nc-signup').addEventListener('click', signup);
-  document.getElementById('nc-login').addEventListener('click', login);
-  document.getElementById('nc-logout').addEventListener('click', logout);
-  document.getElementById('nc-refresh').addEventListener('click', loadCommunityTracks);
-  uploadForm.addEventListener('submit', uploadTrack);
-
-  getClient().then(sb => {
-    sb.auth.onAuthStateChange(() => {
-      refreshAuth();
-    });
-    refreshAuth();
-  }).catch(e => {
-    message(authStatus, e.message || 'Не удалось подключиться к Supabase.', 'error');
-  });
-})();
-</script>
 </body>
 </html>
