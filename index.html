@@ -68,7 +68,7 @@ audio.addEventListener('ended',()=>$('#toggle').textContent='▶');
 <script>
 (async function () {
   const URL = 'https://scrqqabnepfwuftkmtlm.supabase.co';
-  const KEY = 'ВСТАВЬ_СЮДА_СВОЙ_SB_PUBLISHABLE_КЛЮЧ';
+  const KEY = 'sb_publishable_-935fmS-kBDmmraOK8ochQ_vbwiXqcs';
   const $ = id => document.getElementById(id);
   const say = (id, text) => $(id).textContent = text;
 
@@ -76,7 +76,7 @@ audio.addEventListener('ended',()=>$('#toggle').textContent='▶');
     say('nc-auth-status', 'Не загрузилась библиотека Supabase. Обнови страницу.');
     return;
   }
-  if (KEY.includes('ВСТАВЬ_СЮДА')) {
+  if (KEY.includes('sb_publishable_-935fmS-kBDmmraOK8ochQ_vbwiXqcs')) {
     say('nc-auth-status', 'Нужно вставить публичный ключ Supabase в код.');
     return;
   }
