@@ -35,4 +35,207 @@ $('#searchForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#qu
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));$('#query').value='';load(b.dataset.q)});
 $('#toggle').addEventListener('click',()=>{if(!current){if(results[0])play(results[0]);return}if(audio.paused)audio.play().then(()=>$('#toggle').textContent='Ⅱ').catch(()=>{});else{audio.pause();$('#toggle').textContent='▶'}});
 audio.addEventListener('ended',()=>$('#toggle').textContent='▶');
-</script></body></html>
+</script>
+<section id="nocturne-community" style="background:#111118;color:white;padding:20px;border-radius:18px;margin:20px auto;max-width:700px;font-family:Arial,sans-serif">
+  <h2 style="color:#b9ff66">NOCTURNE COMMUNITY</h2>
+  <p>Загружай музыку и делись ею с другими.</p>
+
+  <h3>Аккаунт</h3>
+  <input id="nc-email" type="email" placeholder="Электронная почта" autocomplete="email" style="box-sizing:border-box;width:100%;padding:12px;margin:5px 0">
+  <input id="nc-password" type="password" placeholder="Пароль" autocomplete="current-password" style="box-sizing:border-box;width:100%;padding:12px;margin:5px 0">
+  <button id="nc-signup">Регистрация</button>
+  <button id="nc-login">Войти</button>
+  <button id="nc-logout" hidden>Выйти</button>
+  <p id="nc-auth-status">Подключение...</p>
+
+  <div id="nc-upload" hidden>
+    <h3>Загрузить песню</h3>
+    <input id="nc-title" placeholder="Название песни" maxlength="120" style="box-sizing:border-box;width:100%;padding:12px;margin:5px 0">
+    <input id="nc-artist" placeholder="Исполнитель" maxlength="120" style="box-sizing:border-box;width:100%;padding:12px;margin:5px 0">
+    <input id="nc-file" type="file" accept=".mp3,audio/mpeg" style="margin:10px 0">
+    <button id="nc-upload-button">Загрузить MP3</button>
+    <p id="nc-upload-status"></p>
+  </div>
+
+  <h3>Общий каталог</h3>
+  <button id="nc-refresh">Обновить каталог</button>
+  <div id="nc-tracks">Загрузка песен...</div>
+  <audio id="nc-player" controls preload="none" style="width:100%;margin-top:15px"></audio>
+  <p style="font-size:12px;color:#aaa">Загружай только музыку, которую имеешь право распространять.</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function () {
+  const URL = 'https://scrqqabnepfwuftkmtlm.supabase.co';
+  const KEY = 'ВСТАВЬ_СЮДА_СВОЙ_SB_PUBLISHABLE_КЛЮЧ';
+  const $ = id => document.getElementById(id);
+  const say = (id, text) => $(id).textContent = text;
+
+  if (!window.supabase) {
+    say('nc-auth-status', 'Не загрузилась библиотека Supabase. Обнови страницу.');
+    return;
+  }
+  if (KEY.includes('ВСТАВЬ_СЮДА')) {
+    say('nc-auth-status', 'Нужно вставить публичный ключ Supabase в код.');
+    return;
+  }
+
+  const db = window.supabase.createClient(URL, KEY);
+  let currentUser = null;
+
+  function updateUI() {
+    $('nc-upload').hidden = !currentUser;
+    $('nc-logout').hidden = !currentUser;
+    $('nc-login').hidden = !!currentUser;
+    $('nc-signup').hidden = !!currentUser;
+    say('nc-auth-status', currentUser
+      ? 'Вы вошли: ' + currentUser.email
+      : 'Войди или зарегистрируйся для загрузки музыки.');
+  }
+
+  async function refresh() {
+    say('nc-tracks', 'Загружаем каталог...');
+    const { data, error } = await db.from('tracks')
+      .select('id,title,artist,storage_path,created_at')
+      .order('created_at', { ascending: false }).limit(100);
+
+    if (error) {
+      say('nc-tracks', 'Ошибка каталога: ' + error.message);
+      return;
+    }
+    const root = $('nc-tracks');
+    root.replaceChildren();
+    if (!data || !data.length) {
+      say('nc-tracks', 'Пока нет песен. Загрузи первую!');
+      return;
+    }
+
+    for (const track of data) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:12px 0;border-bottom:1px solid #333;display:flex;gap:10px;align-items:center';
+
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      const title = document.createElement('strong');
+      title.textContent = track.title;
+      const artist = document.createElement('div');
+      artist.textContent = track.artist;
+      artist.style.color = '#aaa';
+      artist.style.fontSize = '13px';
+      info.append(title, artist);
+
+      const play = document.createElement('button');
+      play.textContent = '▶ Слушать';
+      play.onclick = async () => {
+        const { data: file, error: fileError } = await db.storage
+          .from('music').createSignedUrl(track.storage_path, 3600);
+        if (fileError) {
+          say('nc-tracks', 'Ошибка аудио: ' + fileError.message);
+          return;
+        }
+        $('nc-player').src = file.signedUrl;
+        $('nc-player').play().catch(() => {});
+      };
+      row.append(info, play);
+      root.append(row);
+    }
+  }
+
+  async function auth(mode) {
+    const email = $('nc-email').value.trim();
+    const password = $('nc-password').value;
+    if (!email || password.length < 6) {
+      say('nc-auth-status', 'Введи почту и пароль минимум из 6 символов.');
+      return;
+    }
+
+    const result = mode === 'signup'
+      ? await db.auth.signUp({ email, password })
+      : await db.auth.signInWithPassword({ email, password });
+
+    if (result.error) {
+      say('nc-auth-status', 'Ошибка: ' + result.error.message);
+      return;
+    }
+    if (mode === 'signup' && !result.data.session) {
+      say('nc-auth-status', 'Проверь почту и подтверди регистрацию, затем войди.');
+      return;
+    }
+    currentUser = result.data.user;
+    updateUI();
+    await refresh();
+  }
+
+  $('nc-signup').onclick = () => auth('signup');
+  $('nc-login').onclick = () => auth('login');
+  $('nc-logout').onclick = async () => {
+    await db.auth.signOut();
+    currentUser = null;
+    updateUI();
+  };
+  $('nc-refresh').onclick = refresh;
+
+  $('nc-upload-button').onclick = async () => {
+    if (!currentUser) return;
+    const title = $('nc-title').value.trim();
+    const artist = $('nc-artist').value.trim();
+    const file = $('nc-file').files[0];
+
+    if (!title || !artist || !file) {
+      say('nc-upload-status', 'Заполни название, исполнителя и выбери файл.');
+      return;
+    }
+    if (!/\.mp3$/i.test(file.name) || file.size > 20 * 1024 * 1024) {
+      say('nc-upload-status', 'Нужен MP3 размером не более 20 МБ.');
+      return;
+    }
+
+    $('nc-upload-button').disabled = true;
+    say('nc-upload-status', 'Загрузка...');
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = currentUser.id + '/' + Date.now() + '-' + safeName;
+
+    const uploaded = await db.storage.from('music').upload(path, file, {
+      contentType: 'audio/mpeg', upsert: false
+    });
+    if (uploaded.error) {
+      say('nc-upload-status', 'Ошибка загрузки: ' + uploaded.error.message);
+      $('nc-upload-button').disabled = false;
+      return;
+    }
+
+    const inserted = await db.from('tracks').insert({
+      owner_id: currentUser.id,
+      title,
+      artist,
+      storage_path: path
+    });
+
+    if (inserted.error) {
+      await db.storage.from('music').remove([path]);
+      say('nc-upload-status', 'Ошибка каталога: ' + inserted.error.message);
+    } else {
+      say('nc-upload-status', 'Трек загружен!');
+      $('nc-title').value = '';
+      $('nc-artist').value = '';
+      $('nc-file').value = '';
+      await refresh();
+    }
+    $('nc-upload-button').disabled = false;
+  };
+
+  const { data } = await db.auth.getSession();
+  currentUser = data.session ? data.session.user : null;
+  updateUI();
+  await refresh();
+  db.auth.onAuthStateChange((_event, session) => {
+    currentUser = session ? session.user : null;
+    updateUI();
+    refresh();
+  });
+})();
+</script>
+</body>
+</html>
+</body></html>
